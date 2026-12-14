@@ -1,0 +1,13 @@
+# Guvenlik: uploads klasorunde script calistirilamaz
+<IfModule mod_authz_core.c>
+  <FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|cgi)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+  <FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|cgi)$">
+    Order Deny,Allow
+    Deny from all
+  </FilesMatch>
+</IfModule>
+Options -Indexes

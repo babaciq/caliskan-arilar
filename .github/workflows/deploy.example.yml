@@ -1,0 +1,41 @@
+# Optional manual deployment template for shared hosting / cPanel via FTP.
+# Configure FTP_SERVER, FTP_USERNAME, and FTP_PASSWORD in your repository Secrets,
+# then trigger manually from the GitHub Actions tab.
+
+name: Manual FTP Deploy (Example)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  web-deploy:
+    name: Deploy to Shared Hosting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Pre-flight syntax check
+        run: |
+          php -l api.php
+          node --check sw.js
+          node --check js/app.js
+
+      - name: Sync files via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ./
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .env
+            config.php
+            README.md
+            CONTRIBUTING.md
+            SECURITY.md
+            tests/**
+            data/**
+            uploads/**

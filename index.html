@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Arılar 🐝">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="manifest.json">
+  <title>🐝 Çalışkan Arılar — Ev, Yaşam & Takvim</title>
+  <link rel="stylesheet" href="css/app.min.css">
+  <link rel="stylesheet" href="css/custom.css?v=45">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #000000;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .safe-top { padding-top: max(env(safe-area-inset-top), 0.75rem); }
+    .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 5.5rem); }
+    .nav-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
+    
+    .pill.active {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #090d16;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+    .task-card {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .task-card:active {
+      transform: scale(0.98);
+    }
+    .done-task {
+      opacity: 0.55;
+    }
+    .done-task .task-text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.5rem;
+      height: 1.5rem;
+      border: 2px solid #475569;
+      border-radius: 0.5rem;
+      outline: none;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.2s ease;
+      background: rgba(30, 41, 59, 0.5);
+    }
+    .custom-check:checked {
+      background: #f59e0b;
+      border-color: #f59e0b;
+    }
+    .custom-check:checked::before {
+      content: "✓";
+      color: #090d16;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+    .glass {
+      background: rgba(18, 24, 38, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-radius: 0.75rem;
+      transition: all 0.2s ease;
+    }
+    .cal-day.today {
+      border: 2px solid #f59e0b;
+      font-weight: 800;
+    }
+    .cal-day.selected {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: #f59e0b;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between">
+
+  <!-- PIN KİLİT MODALI -->
+  <div id="pinModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl p-6 hidden">
+    <div class="glass w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border border-amber-500/20">
+      <div class="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-400 text-3xl flex items-center justify-center mx-auto mb-4 border border-amber-500/20">
+        🐝
+      </div>
+      <h2 class="text-xl font-bold text-white mb-1">Çalışkan Arılar</h2>
+      <p class="text-xs text-slate-400 mb-6">4 haneli PIN kodunuzu girin</p>
+      
+      <form onsubmit="event.preventDefault(); submitPin();">
+        <div class="flex justify-center gap-3 mb-5">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pinInput" placeholder="••••" autocomplete="off" class="w-44 text-center tracking-[1em] text-2xl font-bold py-3 bg-slate-900/90 border-2 border-amber-500/50 rounded-2xl text-amber-400 focus:outline-none focus:border-amber-400">
+        </div>
+
+        <button type="submit" id="pinSubmitBtn" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition active:scale-95">
+          Giriş Yap
+        </button>
+      </form>
+      <p id="pinError" class="text-xs text-rose-400 mt-3 hidden font-medium">Hatalı PIN, lütfen tekrar deneyin.</p>
+      
+      <!-- Güvenlik Kilidi Geri Sayımı -->
+      <div id="pinLockoutBox" class="hidden mt-3 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center justify-center gap-2">
+        <i class="fa-solid fa-shield-halved text-rose-400"></i>
+        <span id="pinLockoutTimer">Güvenlik Kilidi: 30 sn</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- YENİ / DÜZENLE ETKİNLİK MODALI -->
+  <div id="eventModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-5 hidden">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-slate-700 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="eventModalTitle" class="font-bold text-base text-white flex items-center gap-2">
+          <span>📅</span> Yeni Plan / Özel Gün
+        </h3>
+        <button onclick="closeEventModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs">✕</button>
+      </div>
+
+      <form onsubmit="saveNewEvent(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="evId" value="">
+        <div>
+          <label class="text-slate-400 block mb-1">Başlık</label>
+          <input type="text" id="evTitle" required placeholder="Örn: Evlilik Yıldönümü Yemeği" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 font-medium">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Tarih</label>
+            <input type="date" id="evDate" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-amber-500">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Saat (Opsiyonel)</label>
+            <input type="time" id="evTime" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-amber-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">Tür / Kategori</label>
+          <select id="evType" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+            <option value="anniversary">💍 Evlilik & Yıldönümü</option>
+            <option value="birthday">🎂 Doğum Günü</option>
+            <option value="plan">📅 Buluşma / Plan</option>
+            <option value="academic">🎓 Okul / Sınav / Eğitim</option>
+            <option value="bill">💳 Fatura / Borç Ödemesi</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <input type="checkbox" id="evRecurring" class="rounded border-slate-700 text-amber-500 focus:ring-0">
+          <label for="evRecurring" class="text-slate-300 font-medium cursor-pointer">Her yıl otomatik tekrarla (Yıldönümü/Doğum Günü)</label>
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">Not / Detay (Opsiyonel)</label>
+          <input type="text" id="evNotes" placeholder="Restoran adı, hediye fikri..." class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="evDeleteBtn" onclick="deleteCurrentModalEvent()" class="hidden py-3 px-4 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 hover:bg-rose-500/30 font-bold text-xs transition active:scale-95">
+            <i class="fa-regular fa-trash-can"></i> Sil
+          </button>
+          <button type="submit" id="evSubmitBtn" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-md transition active:scale-95">
+            Kaydet 🐝
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 🍯 BUGÜN KOVANDA GÖREV İŞLEM MENÜSÜ (YAPILDI / DÜZENLE / SİL) -->
+  <div id="honeyTaskActionModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 hidden" onclick="if(event.target === this) closeHoneyTaskActionModal()">
+    <div class="glass w-full max-w-xs rounded-3xl p-4 border border-amber-500/30 bg-slate-950 shadow-2xl shadow-amber-500/10 space-y-3.5 animate-in fade-in zoom-in duration-150">
+      <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-800">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <div id="honeyActionTaskIcon" class="shrink-0"></div>
+          <h4 id="honeyActionTaskText" class="text-xs font-bold text-white leading-snug truncate"></h4>
+        </div>
+        <button type="button" onclick="closeHoneyTaskActionModal()" class="w-6 h-6 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs shrink-0">✕</button>
+      </div>
+      
+      <!-- Menü Seçenekleri: Yapıldı / Düzenle / Sil -->
+      <div class="grid grid-cols-3 gap-2">
+        <!-- 1. Yapıldı / Yapılmadı -->
+        <button id="honeyActionToggleBtn" type="button" onclick="handleHoneyActionToggle()" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] flex flex-col items-center justify-center gap-1 active:scale-95 transition shadow-md shadow-amber-500/20">
+          <span id="honeyActionToggleIcon" class="text-base leading-none">✓</span>
+          <span id="honeyActionToggleLabel">Yapıldı</span>
+        </button>
+
+        <!-- 2. Düzenle -->
+        <button type="button" onclick="handleHoneyActionEdit()" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-bold text-[11px] flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+          <span class="text-base leading-none">✏️</span>
+          <span>Düzenle</span>
+        </button>
+
+        <!-- 3. Sil -->
+        <button type="button" onclick="handleHoneyActionDelete()" class="py-2.5 px-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 font-bold text-[11px] flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+          <span class="text-base leading-none">🗑️</span>
+          <span>Sil</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GÖREV DETAY & DÜZENLEME & KİM GÖRDÜ MODALI -->
+  <div id="taskDetailModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-5 hidden">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-slate-700 shadow-2xl space-y-4">
+      
+      <!-- GÖRÜNTÜLEME MODU (VIEW MODE) -->
+      <div id="taskDetailViewMode" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div id="taskDetailCategoryBadge">
+            <!-- Kategori Rozeti Dinamik -->
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="enableTaskEditMode()" class="w-8 h-8 rounded-full bg-slate-800 text-amber-400 hover:text-white flex items-center justify-center text-xs transition" title="Görevi Düzenle">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </button>
+            <button type="button" onclick="closeTaskDetailModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs hover:text-white">✕</button>
+          </div>
+        </div>
+
+        <div class="pt-1 cursor-pointer" onclick="enableTaskEditMode()" title="Düzenlemek için dokunun">
+          <h3 id="taskDetailText" class="text-base font-bold text-white leading-snug break-words"></h3>
+        </div>
+
+        <div class="space-y-2.5 text-xs pt-1 border-t border-slate-800/80">
+          <!-- Ekleyen -->
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+            <span class="text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-user-pen text-amber-400"></i> Ekleyen:</span>
+            <span id="taskDetailCreatedBy" class="font-semibold text-slate-200"></span>
+          </div>
+
+          <!-- Durum / Tamamlayan -->
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+            <span class="text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-400"></i> Durum:</span>
+            <span id="taskDetailStatus" class="font-semibold"></span>
+          </div>
+
+          <!-- Görenler (Görüldü) -->
+          <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-eye text-blue-400"></i> Detayı Görenler:</span>
+              <span class="text-[10px] text-slate-500 font-mono">Görüldü Takibi</span>
+            </div>
+            <div id="taskDetailViewedBy" class="flex flex-wrap gap-1.5 pt-0.5">
+              <!-- Dinamik kimlerin gördüğü -->
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button id="taskDetailToggleBtn" onclick="toggleTaskFromModal()" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-check"></i> <span id="taskDetailToggleText">Tamamla</span>
+          </button>
+          <button type="button" onclick="enableTaskEditMode()" class="py-3 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs border border-slate-700 transition active:scale-95 flex items-center justify-center gap-1.5" title="Düzenle">
+            <i class="fa-solid fa-pen"></i> Düzenle
+          </button>
+          <button id="taskDetailDeleteBtn" onclick="deleteTaskFromModal()" class="py-3 px-3.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 font-bold text-xs transition active:scale-95 flex items-center justify-center gap-1.5" title="Sil">
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- DÜZENLEME MODU (EDIT MODE) -->
+      <form id="taskDetailEditMode" onsubmit="saveTaskEdit(event)" class="hidden space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <h4 class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-pen-to-square"></i> Görevi Düzenle
+          </h4>
+          <button type="button" onclick="cancelTaskEdit()" class="text-slate-400 hover:text-white text-xs">✕</button>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1 font-medium">Görev Metni</label>
+          <textarea id="taskEditTextInput" rows="3" required class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 font-medium resize-none"></textarea>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1 font-medium">Kategori</label>
+          <select id="taskEditCategorySelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+            <option value="market">🛒 Market</option>
+            <option value="medikal">💊 Medikal</option>
+            <option value="tamirat">🛠️ Montaj</option>
+            <option value="temizlik">🧹 Temizlik</option>
+            <option value="araba">🚗 Araba</option>
+            <option value="ozel">💍 Özel</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="cancelTaskEdit()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">
+            Vazgeç
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 active:scale-95 transition">
+            Kaydet 💾
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- YENİ HARCAMA MODALI -->
+  <div id="expenseModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-5 hidden">
+    <div class="glass w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-3xl p-5 border border-slate-700 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white flex items-center gap-2">
+          <span>💸</span> Yeni Harcama Ekle
+        </h3>
+        <button onclick="closeExpenseModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="saveNewExpense(event)" class="space-y-3 text-xs pb-4">
+        <div>
+          <label class="text-slate-400 block mb-1">Tutar (₺)</label>
+          <input type="text" inputmode="decimal" id="expAmount" required placeholder="Örn: 850,50" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-base font-bold text-emerald-400 focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">Açıklama</label>
+          <input type="text" id="expTitle" required placeholder="Örn: Migros Haftalık Alışveriş" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500 font-medium">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Kategori</label>
+            <select id="expCategory" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+              <option value="market">🛒 Market & Gıda</option>
+              <option value="yemek">🍔 Yeme & İçme / Dışarıda</option>
+              <option value="ev">🏠 Ev & Yaşam / Tadilat</option>
+              <option value="fatura">🧾 Fatura & Abonelik</option>
+              <option value="araba">🚗 Araç & Ulaşım (34ABC123)</option>
+              <option value="medikal">💊 Sağlık & Eczane</option>
+              <option value="alisveris">🛍️ Giyim & Alışveriş</option>
+              <option value="keyif">🎉 Keyif & Eğlence</option>
+              <option value="pazaryeri">📦 Pazaryerleri (Trendyol, Hepsiburada)</option>
+              <option value="kredikarti">💳 Kredi Kartı Ödemesi</option>
+              <option value="borc">💳 Borç & Kart Taksiti</option>
+              <option value="gelir">💼 Gelir / Maaş / Ek Kazanç</option>
+              <option value="ozel">💍 Özel & Çift</option>
+              <option value="genel">📦 Genel & Diğer</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Kim Ödedi?</label>
+            <select id="expPaidBy" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2.5 text-white focus:outline-none focus:border-emerald-500 font-bold">
+              <option value="Deniz">👨🏻‍💻 Deniz</option>
+              <option value="Ece">👩🏻‍💼 Ece</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">Tarih</label>
+          <input type="date" id="expDate" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-md transition active:scale-95 mt-2">
+          Harcamayı Kaydet 💸
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- YENİ FATURA TÜRÜ MODALI -->
+  <div id="billModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-5 hidden">
+    <div class="glass w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-3xl p-5 border border-slate-700 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white flex items-center gap-2">
+          <span>📑</span> Yeni Sabit Fatura Ekle
+        </h3>
+        <button onclick="closeBillModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="saveNewBill(event)" class="space-y-3 text-xs pb-4">
+        <div>
+          <label class="text-slate-400 block mb-1">Fatura / Kurum Adı</label>
+          <input type="text" id="billTitle" required placeholder="Örn: Netflix / Spotify / Aidat" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500 font-medium">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Tahmini Tutar (₺)</label>
+            <input type="text" inputmode="decimal" id="billAmount" placeholder="Örn: 250,00" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-amber-500 font-medium">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Ödeme Günü (Ayın)</label>
+            <input type="number" min="1" max="31" id="billDueDay" required placeholder="Örn: 15" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-amber-500 font-medium">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">Kategori</label>
+          <select id="billCategory" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-amber-500">
+            <option value="fatura">📑 Fatura (Elektrik/Su/Gaz)</option>
+            <option value="internet">🌐 İnternet / TV</option>
+            <option value="aidat">🏢 Apartman Aidatı</option>
+            <option value="abonelik">📺 Abonelik (Netflix vb.)</option>
+            <option value="diger">📌 Diğer Sabit Ödeme</option>
+          </select>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-md transition active:scale-95 mt-2">
+          Faturayı Kaydet 📑
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 🎯 AYLIK BÜTÇE LİMİTİ AYARLAMA MODALI -->
+  <div id="budgetModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-5 hidden" onclick="closeBudgetModal()">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-amber-500/30 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🎯</span>
+          <h3 class="font-bold text-sm text-white">Aylık Bütçe & Hedef Limiti</h3>
+        </div>
+        <button onclick="closeBudgetModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs">✕</button>
+      </div>
+
+      <form onsubmit="handleSaveBudgetSettings(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1 font-medium">Aylık Harcama Tavanı / Hedefi (₺)</label>
+          <div class="relative">
+            <input type="text" inputmode="decimal" id="budgetInputTarget" placeholder="Örn: 35000" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-base font-bold font-mono text-amber-400 focus:outline-none focus:border-amber-500">
+            <span class="absolute right-3.5 top-2.5 text-xs font-bold text-slate-400">₺ / Ay</span>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-1">Ay boyunca ev harcamalarınızın aşmaması gereken hedef limit.</p>
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1 font-medium">Tahmini Aylık Net Hane Geliri (₺ - İsteğe Bağlı)</label>
+          <div class="relative">
+            <input type="text" inputmode="decimal" id="budgetInputIncome" placeholder="Örn: 60000" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold font-mono text-emerald-400 focus:outline-none focus:border-emerald-500">
+            <span class="absolute right-3.5 top-2.5 text-xs font-bold text-slate-400">₺ / Ay</span>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-1">Sabit maaş, avans veya ek gelirlerin toplamı.</p>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 active:scale-95 transition">
+            Hedefi Kaydet 🎯
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ARAÇ TARİHLERİ / KM DÜZENLE MODALI -->
+  <div id="vehicleModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-5 hidden">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-slate-700 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white flex items-center gap-2">
+          <span>🚗</span> 34ABC123 Bilgilerini Düzenle
+        </h3>
+        <button onclick="closeVehicleModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="saveVehicleDetails(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Plaka</label>
+            <input type="text" id="vehPlate" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-bold">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Marka / Model</label>
+            <input type="text" id="vehBrand" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-medium">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Güncel KM</label>
+            <input type="number" id="vehCurrentKm" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-mono">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Sonraki Yağ Hedef KM</label>
+            <input type="number" id="vehNextOilKm" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-mono">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">🛠️ Muayene Bitiş Tarihi</label>
+          <input type="date" id="vehInspectionDate" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">🛡️ Trafik Sigortası</label>
+            <input type="date" id="vehInsuranceDate" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">📑 Kasko Bitiş</label>
+            <input type="date" id="vehKaskoDate" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">Özel Notlar</label>
+          <input type="text" id="vehNotes" placeholder="Ceza, bakım notu vb." class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-bold text-sm shadow-md transition active:scale-95 mt-2">
+          Kaydet 🚗
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ARAÇ BAKIM / MASRAF KAYDI EKLE MODALI -->
+  <div id="vehicleLogModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-5 hidden">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-slate-700 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white flex items-center gap-2">
+          <span>🔧</span> Bakım / Servis Kaydı
+        </h3>
+        <button onclick="closeVehicleLogModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="saveVehicleLog(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-400 block mb-1">Yapılan İşlem / Başlık</label>
+          <input type="text" id="vlogTitle" required placeholder="Örn: 90.000 Bakımı, Yağ & Filtre Değişimi" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-white font-medium">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Maliyet (₺)</label>
+            <input type="number" step="0.01" id="vlogCost" placeholder="Örn: 3500" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-bold">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">İşlem Anındaki KM</label>
+            <input type="number" id="vlogKm" placeholder="Örn: 94500" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-mono">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">Tarih</label>
+          <input type="date" id="vlogDate" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">Detay / Parça Notu (Opsiyonel)</label>
+          <input type="text" id="vlogNotes" placeholder="Usta adı, kullanılan yağ markası..." class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-white">
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-bold text-sm shadow-md transition active:scale-95 mt-2">
+          Servis Kaydını Ekle 🔧
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- YENİ GARANTİ & FİŞ EKLE MODALI (FOTOĞRAF YÜKLEMELİ) -->
+  <div id="warrantyModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-5 hidden">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-slate-700 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white flex items-center gap-2">
+          <span>📄</span> Yeni Garanti & Fiş
+        </h3>
+        <button onclick="closeWarrantyModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="saveWarranty(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-400 block mb-1">Cihaz / Ürün Adı</label>
+          <input type="text" id="warTitle" required placeholder="Örn: Braun Mikser Seti / TV" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-white font-medium">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Satıcı / Mağaza</label>
+            <input type="text" id="warVendor" placeholder="Örn: MediaMarkt, Trendyol" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Garanti (Ay)</label>
+            <input type="number" id="warMonths" value="24" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-bold">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">Satın Alma Tarihi</label>
+          <input type="date" id="warPurchaseDate" required class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
+        </div>
+
+        <!-- FOTOĞRAF YÜKLEME / KAMERA ALANI -->
+        <div class="space-y-1.5 pt-1">
+          <label class="text-slate-400 block">Fatura / Fiş Fotoğrafı</label>
+          <div class="flex items-center gap-2">
+            <label class="flex-1 cursor-pointer py-2.5 px-3 rounded-xl border border-dashed border-amber-500/50 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 text-center font-semibold transition active:scale-95 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-camera"></i> <span id="warPhotoLabel">Fotoğraf Çek / Seç</span>
+              <input type="file" id="warPhotoInput" accept="image/*" class="hidden" onchange="handleWarrantyPhotoSelect(event)">
+            </label>
+            <button type="button" id="warPhotoClearBtn" onclick="clearWarrantyPhoto()" class="hidden w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center text-xs" title="Fotoğrafı Kaldır">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <!-- Küçük Önizleme -->
+          <div id="warPhotoPreviewContainer" class="hidden mt-2 p-1 rounded-xl bg-slate-900 border border-slate-800 text-center">
+            <img id="warPhotoPreview" src="" alt="Fiş Önizleme" class="max-h-28 mx-auto rounded-lg object-contain">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">Not (Opsiyonel)</label>
+          <input type="text" id="warNotes" placeholder="Kutu nerede, seri no vb." class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
+        </div>
+
+        <button type="submit" id="warSubmitBtn" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-md transition active:scale-95 mt-2">
+          Garantiyi Kaydet 📄
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAM EKRAN FOTOĞRAF / FİŞ GÖRÜNTÜLEYİCİ MODALI -->
+  <div id="photoViewerModal" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 backdrop-blur-xl p-3 hidden" onclick="closePhotoViewer()">
+    <div class="relative max-w-lg w-full max-h-[90vh] flex flex-col items-center justify-center" onclick="event.stopPropagation()">
+      <div class="w-full flex items-center justify-between pb-3 px-2">
+        <h4 id="photoViewerTitle" class="text-sm font-bold text-white truncate">Fatura & Fiş</h4>
+        <button onclick="closePhotoViewer()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="overflow-auto max-h-[80vh] w-full rounded-2xl border border-slate-800 bg-slate-950/80 flex items-center justify-center p-1">
+        <img id="photoViewerImg" src="" alt="Fatura" class="max-w-full max-h-[75vh] object-contain rounded-xl shadow-2xl">
+      </div>
+      <div class="mt-3 flex items-center gap-3">
+        <a id="photoViewerDownloadBtn" href="#" target="_blank" download class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700 font-semibold text-xs flex items-center gap-1.5 border border-slate-700">
+          <i class="fa-solid fa-arrow-down"></i> Orijinal Boyutta Aç
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✨ HAFTALIK BAŞARDIKLARIMIZ (WEEKLY RECAP) MODALI -->
+  <div id="weeklyRecapModal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md sm:p-4 hidden" onclick="closeWeeklyRecapModal()">
+    <div class="glass w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-amber-500/40 shadow-2xl bg-slate-900 flex flex-col max-h-[85vh] sm:max-h-[88vh] overflow-hidden" onclick="event.stopPropagation()">
+      
+      <!-- SABİT BAŞLIK (HER ZAMAN GÖRÜNÜR, ASLA KAYBOLMAZ) -->
+      <div class="flex items-center justify-between border-b border-amber-500/20 px-4 py-3 shrink-0 bg-slate-900/95">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-base shadow-inner text-amber-300">
+            ✨
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Haftalık Aile Özeti</h3>
+            <p class="text-[10px] text-amber-300/80 font-medium">Birlikte Başardıklarımız & Gurur Tablosu</p>
+          </div>
+        </div>
+        <!-- BÜYÜK VE KOLAY DOKUNULUR KAPATMA BUTONU -->
+        <button type="button" onclick="closeWeeklyRecapModal()" class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-sm active:scale-90 transition cursor-pointer" title="Kapat">
+          ✕
+        </button>
+      </div>
+
+      <!-- KAYDIRILABİLİR İÇERİK ALANI -->
+      <div class="p-4 space-y-3 overflow-y-auto overscroll-contain flex-1">
+        <div class="p-2.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-amber-500/10 border border-amber-500/25 text-center">
+          <p class="text-xs text-amber-200 font-medium leading-relaxed" id="recapGreeting">
+            Harika bir takımsınız! Bu hafta evinize ve birbirinize kattığınız güzellikler:
+          </p>
+        </div>
+
+        <!-- 4'LÜ KART IZGARASI -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-0.5">
+            <div class="text-[10px] text-slate-400 flex items-center gap-1 font-semibold">
+              <i class="fa-solid fa-check-double text-emerald-400"></i> Biten Görevler
+            </div>
+            <div class="text-base font-black text-white" id="recapTasksCount">0</div>
+            <p class="text-[9px] text-slate-400 truncate" id="recapTasksNote">Tebrikler!</p>
+          </div>
+
+          <div class="p-2.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-0.5">
+            <div class="text-[10px] text-slate-400 flex items-center gap-1 font-semibold">
+              <i class="fa-solid fa-film text-amber-400"></i> Birlikte Film
+            </div>
+            <div class="text-base font-black text-white" id="recapMoviesCount">0</div>
+            <p class="text-[9px] text-slate-400 truncate" id="recapMoviesNote">Sinema keyfi</p>
+          </div>
+
+          <div class="p-2.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-0.5">
+            <div class="text-[10px] text-slate-400 flex items-center gap-1 font-semibold">
+              <i class="fa-solid fa-heart text-rose-400"></i> Sevgi & Mood
+            </div>
+            <div class="text-base font-black text-white" id="recapLoveCount">Aktif ❤️</div>
+            <p class="text-[9px] text-slate-400 truncate">Kalpler bir arada</p>
+          </div>
+
+          <div class="p-2.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-0.5">
+            <div class="text-[10px] text-slate-400 flex items-center gap-1 font-semibold">
+              <i class="fa-solid fa-person-running text-blue-400"></i> Fit Çift
+            </div>
+            <div class="text-base font-black text-white" id="recapHealthCount">0 Ölçüm</div>
+            <p class="text-[9px] text-slate-400 truncate" id="recapHealthNote">Fit adımlar</p>
+          </div>
+        </div>
+
+        <!-- ÇİFT PUANI -->
+        <div class="p-3 rounded-2xl bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-amber-500/15 border border-amber-500/30 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-lg">🏅</div>
+            <div>
+              <div class="text-[10px] text-slate-400 font-semibold">Bu Hafta Çift Puanı</div>
+              <div class="text-xl font-black text-white font-mono" id="recapCoupleScore">0</div>
+              <div class="text-[9px] text-amber-300 font-semibold" id="recapCoupleNote">Her puan birlikte kazanılır</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-base font-bold text-amber-300" id="recapCoupleLabel">💪 Devam!</div>
+            <div class="text-[8px] text-slate-500 mt-0.5">Görev×10 Film×15 Kilo×5 Mood×5</div>
+          </div>
+        </div>
+
+        <!-- BU HAFTA BİTENLER LİSTESİ -->
+        <div class="space-y-1.5">
+          <h4 class="text-[11px] font-bold text-slate-300 flex items-center gap-1.5 px-0.5">
+            <i class="fa-solid fa-trophy text-amber-400 text-xs"></i> Bu Hafta Bitenler
+          </h4>
+          <div id="recapTasksList" class="space-y-1.5 max-h-28 overflow-y-auto text-xs text-slate-300">
+          </div>
+        </div>
+
+        <!-- ORTAK BÜTÇE BİLGİSİ -->
+        <div class="p-2.5 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 flex items-center justify-center shrink-0 text-xs">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+          <div class="text-[10px] text-slate-300 min-w-0">
+            <span class="font-bold text-white block">Ortak Bütçe Dengeli 🕊️</span>
+            <span id="recapFinanceText" class="truncate block">Bu hafta dayanışma içinde yönetildi.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SABİT ALT BUTON (ASLA KAYBOLMAZ, KOLAYCA KAPATILIR) -->
+      <div class="p-3 border-t border-slate-800/80 shrink-0 bg-slate-900/95">
+        <button type="button" onclick="closeWeeklyRecapModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 active:scale-95 transition cursor-pointer">
+          Tamamdır, Teşekkürler! 🐝✨
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ⚖️ KİLO GİRİŞİ MODALI -->
+  <div id="weightModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 hidden" onclick="closeWeightModal()">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-slate-800 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🏃</span>
+          <h3 class="text-sm font-bold text-white">Fit Çift — Kilo Kaydı</h3>
+        </div>
+        <button onclick="closeWeightModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs">✕</button>
+      </div>
+      <form onsubmit="handleSaveWeight(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1 font-medium">Kişi</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="selectWeightUser('member1')" id="btnWeightUserMember1" class="py-2.5 rounded-xl border border-blue-500/40 bg-blue-500/20 text-blue-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+              👨🏻‍💻 Deniz
+            </button>
+            <button type="button" onclick="selectWeightUser('member2')" id="btnWeightUserMember2" class="py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+              👩🏻‍💼 Ece
+            </button>
+          </div>
+          <input type="hidden" id="weightUserId" value="member1">
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1 font-medium">Kilo Değeri (kg)</label>
+          <div class="relative">
+            <input type="text" inputmode="decimal" id="weightInput" placeholder="78,4" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-base font-mono font-bold text-white placeholder-slate-600 focus:outline-none focus:border-blue-500" required>
+            <span class="absolute right-3.5 top-3 text-xs font-bold text-slate-400">kg</span>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-1">Virgül veya nokta kullanabilirsiniz (Örn: 78,4 veya 78.4)</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1 font-medium">Tarih</label>
+            <input type="date" id="weightDateInput" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1 font-medium">Saat</label>
+            <input type="time" id="weightTimeInput" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1 font-medium">Not / Durum (İsteğe Bağlı)</label>
+          <input type="text" id="weightNoteInput" placeholder="Sabah aç karnına, spor sonrası vb." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
+        </div>
+
+        <button type="submit" id="btnSaveWeightSubmit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-blue-500/25 active:scale-95 transition">
+          Kiloyu Kaydet ⚖️
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 🎯 HEDEF KİLO MODALI -->
+  <div id="targetModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 hidden" onclick="closeTargetModal()">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-slate-800 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🎯</span>
+          <h3 class="text-sm font-bold text-white">Fit Çift — Hedef Kilo</h3>
+        </div>
+        <button onclick="closeTargetModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1 font-medium">👨🏻‍💻 Deniz'ın Hedef Kilosu (kg)</label>
+          <div class="relative">
+            <input type="text" inputmode="decimal" id="targetMember1Input" placeholder="75.0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm font-mono font-bold text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
+            <span class="absolute right-3.5 top-2.5 text-xs font-bold text-slate-400">kg</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1 font-medium">👩🏻‍💼 Ece'in Hedef Kilosu (kg)</label>
+          <div class="relative">
+            <input type="text" inputmode="decimal" id="targetMember2Input" placeholder="54.0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm font-mono font-bold text-white placeholder-slate-600 focus:outline-none focus:border-rose-500">
+            <span class="absolute right-3.5 top-2.5 text-xs font-bold text-slate-400">kg</span>
+          </div>
+        </div>
+
+        <button onclick="handleSaveTargets()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/25 active:scale-95 transition">
+          Hedefleri Kaydet 🎯
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🎬 FİLM PUANLAMA MODALI -->
+  <div id="movieRatingModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 hidden" onclick="closeMovieRatingModal(event)">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-amber-500/30 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto bg-slate-900/95" onclick="event.stopPropagation()">
+      <!-- Başlık & Kapat Butonu -->
+      <div class="flex items-start justify-between border-b border-slate-800 pb-3 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="movieRatingModalPoster" class="w-10 h-14 rounded-lg bg-slate-800 shrink-0 overflow-hidden shadow flex items-center justify-center text-slate-500 text-xs">
+            <i class="fa-solid fa-film"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="movieRatingModalTitle" class="text-xs font-bold text-white truncate">Film Adı</h3>
+            <p id="movieRatingModalYear" class="text-[10px] text-slate-400">2026 • Sinema Kulübümüz</p>
+          </div>
+        </div>
+        <button onclick="closeMovieRatingModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs shrink-0">✕</button>
+      </div>
+
+      <input type="hidden" id="movieRatingModalId">
+
+      <!-- Kim Puan Veriyor? (Deniz / Ece) -->
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-1.5 font-medium">Puan Veren Kişi</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="selectMovieRatingUser('member1')" id="btnMovieRatingMember1" class="py-2.5 rounded-xl border border-blue-500/40 bg-blue-500/20 text-blue-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            👨🏻‍💻 Deniz <span id="badgeCurrentMember1Score" class="text-[10px] ml-1 font-normal opacity-90"></span>
+          </button>
+          <button type="button" onclick="selectMovieRatingUser('member2')" id="btnMovieRatingMember2" class="py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            👩🏻‍💼 Ece <span id="badgeCurrentMember2Score" class="text-[10px] ml-1 font-normal opacity-90"></span>
+          </button>
+        </div>
+        <input type="hidden" id="movieRatingUserId" value="member1">
+      </div>
+
+      <!-- Puan Seçimi (1 - 10) -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-[11px] text-slate-400 font-medium">Puanını Seç (1 - 10)</label>
+          <span id="selectedRatingText" class="text-xs font-bold text-amber-400">Puan seçin</span>
+        </div>
+        <div class="grid grid-cols-5 gap-1.5" id="movieRatingGrid">
+          <!-- Dinamik doldurulur -->
+        </div>
+      </div>
+
+      <!-- Aksiyon Butonları -->
+      <div class="space-y-2 pt-1">
+        <button onclick="submitMovieRating()" id="btnSaveMovieRating" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 active:scale-95 transition">
+          ⭐ Puanı Kaydet
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="clearMovieRating()" id="btnClearMovieRating" class="flex-1 py-2 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-[11px] font-medium border border-slate-700/60 transition active:scale-95">
+            Puanı Temizle
+          </button>
+          <button onclick="closeMovieRatingModal()" class="flex-1 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-[11px] font-medium border border-slate-700/60 transition active:scale-95">
+            Vazgeç
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🍯 KOVAN ÖDÜL SANDIĞI & KUPONLAR MODALI -->
+  <div id="hiveRewardsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 hidden" onclick="closeHiveRewardsModal(event)">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-amber-500/30 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto bg-slate-900/95" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🎁</span>
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+              Kovan Ödül Sandığı
+              <span id="modalHiveLevelBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">Sv. 1</span>
+            </h3>
+            <p class="text-[10px] text-slate-400">Birlikte kazandığınız çift ödülleri</p>
+          </div>
+        </div>
+        <button onclick="closeHiveRewardsModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs">✕</button>
+      </div>
+
+      <!-- Enerji & İlerleme Özeti -->
+      <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-1.5">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-amber-300 flex items-center gap-1">
+            <span>🐝 Kovan Enerjisi</span>
+            <span id="modalHiveEnergyVal" class="text-white">35 / 100</span>
+          </span>
+          <span id="modalHiveStreakVal" class="text-orange-400 text-[11px]">🔥 1 Gün Streak</span>
+        </div>
+        <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+          <div id="modalHiveProgressBar" class="bg-gradient-to-r from-amber-500 to-yellow-400 h-full rounded-full transition-all duration-500" style="width: 35%"></div>
+        </div>
+        <p class="text-[10px] text-slate-400 text-center pt-0.5">Her 100 enerjide kovan seviye atlar ve yeni bir ödül kuponu açılır!</p>
+      </div>
+
+      <!-- Kupon Ekleme / Yeni Kupon Formu Toggle -->
+      <div class="flex items-center justify-between">
+        <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
+          <span>Kuponlarınız</span>
+          <span id="modalCouponCount" class="text-[10px] text-slate-400 font-normal">(0 adet)</span>
+        </h4>
+        <button onclick="toggleAddCouponForm()" class="text-[10px] text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1">
+          <i class="fa-solid fa-plus"></i> Özel Kupon Ekle
+        </button>
+      </div>
+
+      <!-- Yeni Kupon Ekleme Alanı (Toggle edilebilir) -->
+      <div id="addCouponBox" class="hidden p-3 rounded-2xl bg-slate-900 border border-slate-700 space-y-2">
+        <input type="text" id="newCouponTitle" placeholder="Kupon Başlığı (Örn: Hafta Sonu Kahvaltısı Benden)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 font-medium">
+        <input type="text" id="newCouponDesc" placeholder="Kupon Açıklaması (İsteğe Bağlı)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-400 focus:outline-none focus:border-amber-500">
+        <div class="flex items-center gap-2 justify-end">
+          <button onclick="toggleAddCouponForm()" class="px-2.5 py-1 text-[11px] text-slate-400 hover:text-white">İptal</button>
+          <button onclick="saveCustomCoupon()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px]">Sandığa Koy 🎁</button>
+        </div>
+      </div>
+
+      <!-- Kuponlar Listesi -->
+      <div id="modalCouponsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-0.5">
+        <!-- Dinamik doldurulur -->
+      </div>
+    </div>
+  </div>
+
+<!-- ANA KONTEYNER -->
+  <div id="appContainer" class="flex-1 flex flex-col max-w-md mx-auto w-full safe-bottom">
+    
+    <!-- ÇEVRİMDIŞI MOD BİLGİ BARI -->
+    <div id="offlineModeBanner" class="hidden bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-amber-500/20 border-b border-amber-500/30 text-amber-300 text-[11px] font-semibold py-1.5 px-4 text-center flex items-center justify-center gap-2 transition">
+      <i class="fa-solid fa-cloud-slash text-xs text-amber-400"></i>
+      <span>Çevrimdışı Mod — Kayıtlı son verileriniz gösteriliyor</span>
+    </div>
+
+    <!-- HEADER -->
+    <header class="glass sticky top-0 z-40 px-5 pt-3 pb-3 safe-top border-b border-slate-800/80">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-xl shadow-inner">
+            🐝
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
+                Çalışkan Arılar
+              </h1>
+              <span id="userBadge" onclick="logout()" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer hover:opacity-80 transition" title="Kullanıcı Değiştir"></span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="syncText">Canlı</span>
+              <span>•</span>
+              <span id="headerSubtitle" class="font-medium text-amber-400/90">Yükleniyor...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openWeeklyRecapModal()" class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center text-xs shadow-sm hover:scale-105 active:scale-95 transition" title="✨ Haftalık Aile Özeti">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+          </button>
+          <button onclick="toggleNotificationPermission()" id="btnNotify" class="w-9 h-9 rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-400 flex items-center justify-center text-xs transition active:scale-90" title="Bildirimleri Aç">
+            <i class="fa-regular fa-bell"></i>
+          </button>
+          <button onclick="forceReload()" class="w-9 h-9 rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300 flex items-center justify-center text-xs active:rotate-180 transition duration-300" title="Yenile">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
+          <button onclick="logout()" class="w-9 h-9 rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-400 flex items-center justify-center text-xs" title="PIN Sıfırla">
+            <i class="fa-solid fa-lock"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- 🏠 SEKME 0: KOVAN HUB (ANA SAYFA / GÜNLÜK ÖZET) -->
+    <!-- ========================================== -->
+    <div id="tab-home" class="tab-view flex-1 flex flex-col px-4 mt-2.5 space-y-3.5 pb-20">
+
+      <!-- 1. KOVAN STATÜSÜ & HOŞ GELDİN KARTI -->
+      <div class="glass rounded-3xl p-4 border border-amber-500/30 bg-gradient-to-br from-amber-500/15 via-slate-900/85 to-amber-950/20 shadow-xl space-y-3">
+        <!-- Başlık & Tarih -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center text-2xl shadow-lg shadow-amber-500/20 font-black shrink-0">
+              🐝
+            </div>
+            <div>
+              <h2 id="homeGreetingTitle" class="text-sm font-black text-white flex items-center gap-1.5">
+                İyi Günler!
+              </h2>
+              <p id="homeCurrentDate" class="text-[11px] text-amber-300/90 font-medium">19 Eylül Cumartesi</p>
+            </div>
+          </div>
+          <!-- Streak & Seviye -->
+          <div class="text-right flex flex-col items-end gap-1">
+            <span id="homeStreakBadge" class="text-[10px] font-extrabold text-orange-400 bg-orange-500/15 border border-orange-500/30 px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
+              🔥 1 Gün Streak
+            </span>
+            <span id="homeHiveLevel" class="text-[10px] text-slate-400 font-semibold">Sv. 1 Yeni Yuva 🏠</span>
+          </div>
+        </div>
+
+        <!-- Kovan Enerjisi Barı (Tıklanınca Sandık Açılır) -->
+        <div onclick="openHiveRewardsModal()" class="cursor-pointer space-y-1.5 pt-1 bg-slate-950/40 p-2.5 rounded-2xl border border-amber-500/20 hover:border-amber-500/40 transition active:scale-[0.99]">
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <span class="text-amber-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-bolt text-amber-400"></i> Kovan Enerjisi: <span id="homeHiveEnergyVal" class="text-white">35 / 100</span>
+            </span>
+            <span class="text-[10px] text-amber-400 font-semibold flex items-center gap-1">Ödül Sandığı <i class="fa-solid fa-arrow-right text-[9px]"></i></span>
+          </div>
+          <div class="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
+            <div id="homeHiveProgressBar" class="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 h-full rounded-full transition-all duration-500 shadow-sm" style="width: 35%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🍯 KART 1: BUGÜN KOVANDA -->
+      <div class="glass rounded-3xl p-4 border-2 border-amber-400 bg-slate-950/75 shadow-lg shadow-amber-500/10 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-black text-amber-300 flex items-center gap-1.5">
+            <span>🍯 Bugün Kovanda</span>
+          </h3>
+          <span id="honeyTodayTaskCount" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-950/60 border border-amber-500/30 text-amber-300">
+            0/0 görev tamamlandı
+          </span>
+        </div>
+        <div id="honeyTodayTasksList" class="space-y-1.5">
+          <!-- Bal peteği altıgen kutucuklar dinamik yüklenecek -->
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-amber-500/20 text-[11px]">
+          <button onclick="triggerFAB()" class="font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 active:scale-95 transition">
+            <span>+ Bugün için görev ekle</span>
+          </button>
+          <button onclick="switchTab('tasks')" class="font-semibold text-slate-400 hover:text-white flex items-center gap-1 active:scale-95 transition">
+            <span>→ Tüm görevleri gör</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 🍯 KART 2: YAKLAŞANLAR -->
+      <div class="glass rounded-3xl p-4 border-2 border-amber-400 bg-slate-950/75 shadow-lg shadow-amber-500/10 space-y-2.5">
+        <h3 class="text-xs font-black text-amber-300 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-amber-500 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="4" rx="2"/>
+            <line x1="16" x2="16" y1="2" y2="6"/>
+            <line x1="8" x2="8" y1="2" y2="6"/>
+            <line x1="3" x2="21" y1="10" y2="10"/>
+            <path d="M8 14h.01"/>
+            <path d="M12 14h.01"/>
+            <path d="M16 14h.01"/>
+            <path d="M8 18h.01"/>
+            <path d="M12 18h.01"/>
+            <path d="M16 18h.01"/>
+          </svg>
+          <span>Yaklaşanlar</span>
+        </h3>
+        <div class="space-y-2 text-[11px]">
+          <!-- Yaklaşan ödemeler -->
+          <div class="space-y-1">
+            <div class="font-bold text-slate-300 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amber-500 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="14" x="2" y="5" rx="2"/>
+                <line x1="2" x2="22" y1="10" y2="10"/>
+                <line x1="6" x2="10" y1="15" y2="15"/>
+              </svg>
+              <span>Yaklaşan ödemeler</span>
+            </div>
+            <div id="honeyUpcomingBills" class="pl-5 space-y-0.5 text-slate-400">
+              <!-- Dinamik liste -->
+            </div>
+          </div>
+          <!-- Yaklaşan etkinlikler -->
+          <div class="space-y-1">
+            <div class="font-bold text-slate-300 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amber-500 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5.8 11.3 2 22l10.7-3.79a2 2 0 0 0 .98-1.11L15.6 9.4a2 2 0 0 0-.49-2.12l-.39-.38a2 2 0 0 0-2.11-.49L4.7 8.32a2 2 0 0 0-1.1 1l-.2 1.48Z"/>
+                <path d="M4 14.8l6-1.6"/>
+                <path d="M6 18.5l6-1.6"/>
+                <path d="m14 3.5 1 1.5"/>
+                <path d="m15 1.5-1.5 2"/>
+                <path d="m18.5 3.5 1.5-1"/>
+                <path d="m17.5 8 2.5 1"/>
+                <path d="m20.5 5 1.5 1.5"/>
+              </svg>
+              <span>Yaklaşan etkinlikler</span>
+            </div>
+            <div id="honeyUpcomingEvents" class="pl-5 space-y-0.5 text-slate-400">
+              <!-- Dinamik liste -->
+            </div>
+          </div>
+          <!-- Yaklaşan cihaz bakımları -->
+          <div class="space-y-1">
+            <div class="font-bold text-slate-300 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amber-500 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                <circle cx="7" cy="17" r="2"/>
+                <path d="M9 17h6"/>
+                <circle cx="17" cy="17" r="2"/>
+              </svg>
+              <span>Yaklaşan cihaz bakımları</span>
+            </div>
+            <div id="honeyUpcomingMaintenances" class="pl-5 space-y-0.5 text-slate-400">
+              <!-- Dinamik liste -->
+            </div>
+          </div>
+        </div>
+        <div class="pt-1 border-t border-amber-500/20">
+          <button onclick="switchTab('calendar')" class="text-[11px] font-semibold text-slate-400 hover:text-white flex items-center gap-1 active:scale-95 transition">
+            <span>→ Takvimi aç</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 🍯 KART 3: BİZ -->
+      <div class="glass rounded-3xl p-4 border-2 border-amber-400 bg-slate-950/75 shadow-lg shadow-amber-500/10 space-y-2.5">
+        <h3 class="text-xs font-black text-rose-300 flex items-center gap-1.5">
+          <span>❤️ Biz</span>
+        </h3>
+        <div class="text-[11px] font-bold text-slate-200">Bugün nasılsınız?</div>
+        <!-- Emoji Seçenekleri -->
+        <div class="flex items-center gap-2 py-0.5" id="honeyMoodEmojis">
+          <button onclick="saveMood('😊')" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 flex items-center justify-center text-base active:scale-90 transition" title="Mutlu">😊</button>
+          <button onclick="saveMood('🥰')" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 flex items-center justify-center text-base active:scale-90 transition" title="Sevgi Dolu">🥰</button>
+          <button onclick="saveMood('✨')" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 flex items-center justify-center text-base active:scale-90 transition" title="Harika">✨</button>
+          <button onclick="saveMood('💪')" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 flex items-center justify-center text-base active:scale-90 transition" title="Güçlü">💪</button>
+          <button onclick="saveMood('😴')" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 flex items-center justify-center text-base active:scale-90 transition" title="Yorgun">😴</button>
+          <button onclick="saveMood('🔥')" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 flex items-center justify-center text-base active:scale-90 transition" title="Enerjik">🔥</button>
+        </div>
+        <div id="honeyTodayMoodStatus" class="text-[11px] text-slate-400"></div>
+        <!-- Bugünün Aktiviteleri -->
+        <div class="space-y-1 pt-1">
+          <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Bugünkü Aktiviteler:</div>
+          <div id="honeyTodayActivitiesList" class="space-y-1 text-[11px] text-slate-300">
+            <!-- Dinamik liste -->
+          </div>
+        </div>
+        <div class="pt-1 border-t border-amber-500/20">
+          <button onclick="switchTab('activities')" class="text-[11px] font-semibold text-rose-300 hover:text-rose-200 flex items-center gap-1 active:scale-95 transition">
+            <span>→ Bize gidelim!</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 🍯 KART 4: FİNANSAL DURUM -->
+      <div class="glass rounded-3xl p-4 border-2 border-amber-400 bg-slate-950/75 shadow-lg shadow-amber-500/10 space-y-2.5">
+        <h3 class="text-xs font-black text-amber-300 flex items-center gap-1.5">
+          <span>💰 Finansal Durum</span>
+        </h3>
+        <div class="text-[11px] font-bold text-slate-200">Bu ay</div>
+        <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
+          <div>
+            <div class="text-[10px] text-slate-400">Gelir:</div>
+            <div id="honeyFinanceIncome" class="text-xs font-black text-emerald-400 font-mono mt-0.5">0 ₺</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400">Gider:</div>
+            <div id="honeyFinanceExpense" class="text-xs font-black text-rose-400 font-mono mt-0.5">0 ₺</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400">Kalan:</div>
+            <div id="honeyFinanceRemaining" class="text-xs font-black text-amber-300 font-mono mt-0.5">0 ₺</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEKME 1: GÖREVLER & EV DÜZENİ -->
+    <div id="tab-tasks" class="tab-view flex-1 flex flex-col hidden">
+      <!-- BUGÜN BANDI (TODAY STRIP) -->
+      <div id="todayStrip" class="px-4 mt-2 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Dinamik renderTodayStrip() doldurur -->
+      </div>
+
+      <!-- ALT SEKMELER: GÖREVLER vs MARKET vs EV DÜZENİ -->
+      <div class="flex rounded-2xl bg-slate-900/80 p-1 border border-slate-800 mx-4 mt-1">
+        <button onclick="switchTasksSubTab('list')" id="btn-tasks-sub-list" class="flex-1 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow transition flex items-center justify-center gap-1">
+          <i class="fa-solid fa-list-check"></i> Görevler
+        </button>
+        <button onclick="switchTasksSubTab('market')" id="btn-tasks-sub-market" class="flex-1 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1">
+          <i class="fa-solid fa-cart-shopping"></i> Market <span id="shoppingSubBadge" class="text-[10px] opacity-80">(0)</span>
+        </button>
+        <button onclick="switchTasksSubTab('rooms')" id="btn-tasks-sub-rooms" class="flex-1 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1">
+          <i class="fa-solid fa-broom"></i> Ev (9 Oda)
+          <span id="roomsAlertBadge" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+        </button>
+      </div>
+
+      <!-- 🚨 ACİL TEMİZLİK CHIP'LERİ (HIZLI EYLEM) -->
+      <div id="urgentRoomsRow" class="hidden px-4 mt-2">
+        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1 font-semibold">
+          <span class="flex items-center gap-1 text-rose-400"><i class="fa-solid fa-triangle-exclamation text-[10px]"></i> Acil Temizlik Gerekenler</span>
+          <span class="text-[10px] text-slate-500">Tek tıkla temizle</span>
+        </div>
+        <div id="urgentRoomsChips" class="flex gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <!-- Dinamik doldurulur -->
+        </div>
+      </div>
+
+      <!-- GÖREVLER ALT İÇERİK 1: GÖREV LİSTESİ -->
+      <div id="tasksSubList" class="flex-1 flex flex-col">
+
+      <!-- KATEGORİ SEÇİCİ -->
+      <div class="px-4 mt-1">
+        <div class="flex gap-2 overflow-x-auto no-scrollbar py-1 text-xs font-semibold">
+          <button onclick="setCategory('all')" id="pill-all" class="pill active px-3.5 py-1.5 rounded-xl whitespace-nowrap bg-slate-800/70 text-slate-300 transition">🐝 Tümü</button>
+          <button onclick="setCategory('market')" id="pill-market" class="pill px-3.5 py-1.5 rounded-xl whitespace-nowrap bg-slate-800/70 text-slate-300 transition">🛒 Market</button>
+          <button onclick="setCategory('medikal')" id="pill-medikal" class="pill px-3.5 py-1.5 rounded-xl whitespace-nowrap bg-slate-800/70 text-slate-300 transition">💊 Medikal</button>
+          <button onclick="setCategory('tamirat')" id="pill-tamirat" class="pill px-3.5 py-1.5 rounded-xl whitespace-nowrap bg-slate-800/70 text-slate-300 transition">🛠️ Montaj</button>
+          <button onclick="setCategory('temizlik')" id="pill-temizlik" class="pill px-3.5 py-1.5 rounded-xl whitespace-nowrap bg-slate-800/70 text-slate-300 transition">🧹 Temizlik</button>
+          <button onclick="setCategory('araba')" id="pill-araba" class="pill px-3.5 py-1.5 rounded-xl whitespace-nowrap bg-slate-800/70 text-slate-300 transition">🚗 Araba</button>
+          <button onclick="setCategory('ozel')" id="pill-ozel" class="pill px-3.5 py-1.5 rounded-xl whitespace-nowrap bg-slate-800/70 text-slate-300 transition">💍 Özel</button>
+        </div>
+      </div>
+
+      <!-- GÖREV EKLEME FORMU -->
+      <div class="px-4 mt-2">
+        <form onsubmit="addTask(event)" class="glass rounded-2xl p-2.5 flex flex-col gap-2 border border-slate-800 shadow-lg">
+          <div class="flex items-center gap-2">
+            <input type="text" id="newTaskInput" placeholder="Yeni görev / market maddesi..." class="flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none font-medium">
+            <button type="button" id="btnVoiceMic" onclick="toggleVoiceInput()" class="w-9 h-9 rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-400 hover:text-amber-400 flex items-center justify-center text-sm transition active:scale-90" title="Sesli Söyle (Mikrofon)">
+              <i class="fa-solid fa-microphone"></i>
+            </button>
+            <button type="submit" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold text-xs rounded-xl shadow-md transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Ekle
+            </button>
+          </div>
+          
+          <div class="flex items-center gap-1.5 text-[11px] overflow-x-auto pt-1 border-t border-slate-800/60 text-slate-400 no-scrollbar">
+            <span class="pl-2 pr-1 text-slate-500 text-[10px]">Kategori:</span>
+            <label class="cursor-pointer">
+              <input type="radio" name="addCat" value="market" checked class="hidden peer">
+              <span class="px-2 py-0.5 rounded-md peer-checked:bg-amber-500/20 peer-checked:text-amber-400 border border-transparent peer-checked:border-amber-500/30">🛒 Market</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="addCat" value="medikal" class="hidden peer">
+              <span class="px-2 py-0.5 rounded-md peer-checked:bg-cyan-500/20 peer-checked:text-cyan-400 border border-transparent peer-checked:border-cyan-500/30">💊 Medikal</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="addCat" value="tamirat" class="hidden peer">
+              <span class="px-2 py-0.5 rounded-md peer-checked:bg-amber-500/20 peer-checked:text-amber-400 border border-transparent peer-checked:border-amber-500/30">🛠️ Montaj</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="addCat" value="temizlik" class="hidden peer">
+              <span class="px-2 py-0.5 rounded-md peer-checked:bg-amber-500/20 peer-checked:text-amber-400 border border-transparent peer-checked:border-amber-500/30">🧹 Temizlik</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="addCat" value="araba" class="hidden peer">
+              <span class="px-2 py-0.5 rounded-md peer-checked:bg-amber-500/20 peer-checked:text-amber-400 border border-transparent peer-checked:border-amber-500/30">🚗 Araba</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="addCat" value="ozel" class="hidden peer">
+              <span class="px-2 py-0.5 rounded-md peer-checked:bg-amber-500/20 peer-checked:text-amber-400 border border-transparent peer-checked:border-amber-500/30">💍 Özel</span>
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <!-- GÖREVLER LİSTESİ -->
+      <main class="flex-1 px-4 mt-3 space-y-2.5 pb-24" id="taskListContainer">
+        <div class="text-center py-12 text-slate-500 text-xs">
+          <i class="fa-solid fa-spinner fa-spin text-xl text-amber-500 mb-2"></i><br>
+          Görevler yükleniyor...
+        </div>
+      </main>
+      </div><!-- /#tasksSubList -->
+
+      <!-- GÖREVLER ALT İÇERİK 2: CANLI ORTAK MARKET & ALIŞVERİŞ LİSTESİ -->
+      <div id="tasksSubMarket" class="hidden flex-1 flex flex-col px-4 mt-2 space-y-3 pb-24">
+        <!-- 🛒 MARKET BAŞLIK KARTI -->
+        <div class="glass rounded-3xl p-4 border border-amber-500/25 shadow-xl space-y-3 bg-gradient-to-br from-amber-950/20 via-slate-900/60 to-slate-900/90">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-lg text-amber-400 shadow-inner">
+                🛒
+              </span>
+              <div>
+                <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                  Ortak Market Listesi
+                  <span id="shoppingPendingCountBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">0 Alınacak</span>
+                </h3>
+                <p class="text-[10px] text-slate-400">Canlı eşzamanlı ev ihtiyaçları</p>
+              </div>
+            </div>
+            <!-- MARKETTEYİM BUTONU -->
+            <button onclick="sendNotifyInMarket()" class="py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 active:scale-95 transition" title="Eşine markette olduğunu haber ver!">
+              <i class="fa-solid fa-bell"></i> Marketteyim!
+            </button>
+          </div>
+
+          <!-- YENİ ÜRÜN EKLEME FORMU -->
+          <form onsubmit="addShoppingItemForm(event)" class="space-y-2 pt-1">
+            <div class="flex items-center gap-2">
+              <input type="text" id="newShoppingItemInput" placeholder="Eksik ürün yaz... (Örn: Süt, Yumurta)" class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 font-medium" required autocomplete="off">
+              <button type="submit" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold text-xs rounded-xl shadow-md transition flex items-center gap-1">
+                <i class="fa-solid fa-plus"></i> Ekle
+              </button>
+            </div>
+            <!-- Kategori Seçici -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-[10px]">
+              <span class="text-slate-500 text-[10px] pl-1">Kategori:</span>
+              <label class="cursor-pointer">
+                <input type="radio" name="shopCat" value="manav" checked class="hidden peer">
+                <span class="px-2 py-0.5 rounded-lg peer-checked:bg-emerald-500/20 peer-checked:text-emerald-300 border border-transparent peer-checked:border-emerald-500/40 text-slate-400">🍎 Manav</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="shopCat" value="kahvalti" class="hidden peer">
+                <span class="px-2 py-0.5 rounded-lg peer-checked:bg-amber-500/20 peer-checked:text-amber-300 border border-transparent peer-checked:border-amber-500/40 text-slate-400">🧀 Kahvaltılık</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="shopCat" value="sut" class="hidden peer">
+                <span class="px-2 py-0.5 rounded-lg peer-checked:bg-blue-500/20 peer-checked:text-blue-300 border border-transparent peer-checked:border-blue-500/40 text-slate-400">🥛 Süt & Yoğurt</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="shopCat" value="temizlik" class="hidden peer">
+                <span class="px-2 py-0.5 rounded-lg peer-checked:bg-cyan-500/20 peer-checked:text-cyan-300 border border-transparent peer-checked:border-cyan-500/40 text-slate-400">🧼 Temizlik</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="shopCat" value="atistirmalik" class="hidden peer">
+                <span class="px-2 py-0.5 rounded-lg peer-checked:bg-purple-500/20 peer-checked:text-purple-300 border border-transparent peer-checked:border-purple-500/40 text-slate-400">🍿 Atıştırmalık</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="shopCat" value="diger" class="hidden peer">
+                <span class="px-2 py-0.5 rounded-lg peer-checked:bg-slate-700 peer-checked:text-slate-200 border border-transparent peer-checked:border-slate-500 text-slate-400">📦 Diğer</span>
+              </label>
+            </div>
+          </form>
+        </div>
+
+        <!-- FİLTRELEME & ALINANLARI TEMİZLEME -->
+        <div class="flex items-center justify-between px-1">
+          <div class="flex rounded-xl bg-slate-900/90 p-0.5 border border-slate-800 text-[11px]">
+            <button onclick="setShoppingFilter('all')" id="btn-shop-all" class="px-2.5 py-1 rounded-lg font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">
+              Tümü
+            </button>
+            <button onclick="setShoppingFilter('pending')" id="btn-shop-pending" class="px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white transition">
+              Alınacaklar
+            </button>
+            <button onclick="setShoppingFilter('done')" id="btn-shop-done" class="px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white transition">
+              Alınanlar
+            </button>
+          </div>
+          <button onclick="clearCompletedShopping()" class="text-[11px] text-slate-400 hover:text-rose-300 transition flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-900">
+            <i class="fa-regular fa-trash-can text-[10px]"></i> <span>Alınanları Sil</span>
+          </button>
+        </div>
+
+        <!-- ALIŞVERİŞ LİSTESİ KONTEYNERİ -->
+        <div id="shoppingListContainer" class="space-y-2">
+          <!-- Dinamik doldurulur -->
+        </div>
+      </div><!-- /#tasksSubMarket -->
+
+      <!-- GÖREVLER ALT İÇERİK 3: EV DÜZENİ & ODA TEMİZLİK BARLARI -->
+      <div id="tasksSubRooms" class="hidden flex-1 flex flex-col px-4 mt-2 space-y-3 pb-24">
+        
+        <!-- 🏡 GENEL EV TEMİZLİK SAĞLIĞI KARTI -->
+        <div class="glass rounded-3xl p-4 border border-slate-800 shadow-xl space-y-3 bg-gradient-to-br from-emerald-950/20 via-slate-900/60 to-slate-900/90">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-lg text-emerald-400 shadow-inner">
+                🏡
+              </span>
+              <div>
+                <h3 class="text-xs font-black text-white flex items-center gap-1.5">
+                  Evimizin Tazelik Durumu
+                  <span id="houseScoreBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-black font-mono border border-emerald-500/30">%100</span>
+                </h3>
+                <p id="houseScoreText" class="text-[10px] text-slate-400 font-medium">9 oda pırıl pırıl 🌿</p>
+              </div>
+            </div>
+
+            <!-- GÖRÜNÜM GEÇİŞİ (KUŞ BAKIŞI vs LİSTE) -->
+            <div class="flex rounded-xl bg-slate-900/90 p-1 border border-slate-800">
+              <button onclick="switchRoomsView('map')" id="btn-rooms-view-map" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 shadow transition flex items-center gap-1">
+                <i class="fa-solid fa-map"></i> Plan
+              </button>
+              <button onclick="switchRoomsView('list')" id="btn-rooms-view-list" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1">
+                <i class="fa-solid fa-table-list"></i> Liste
+              </button>
+            </div>
+          </div>
+
+          <!-- GENEL EV TEMİZLİK ÇUBUĞU -->
+          <div class="space-y-1">
+            <div class="w-full bg-slate-800/80 rounded-full h-2.5 overflow-hidden p-0.5 border border-slate-700/50">
+              <div id="houseProgressBar" class="h-full rounded-full transition-all duration-700 bg-emerald-500 shadow-sm shadow-emerald-500/50" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 🗺️ GÖRÜNÜM 1: KUŞ BAKIŞI İNTERAKTİF KAT PLANI -->
+        <div id="roomsMapView" class="space-y-3">
+          <div class="glass rounded-3xl p-3 border border-slate-800 shadow-2xl space-y-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+              <span class="flex items-center gap-1.5 font-medium text-amber-300/90">
+                <i class="fa-solid fa-hand-pointer text-xs animate-bounce"></i>
+                <span>Odaya dokunarak durumunu incele ve temizle</span>
+              </span>
+              <span class="text-[10px] text-slate-500 font-mono">3D Kat Planı</span>
+            </div>
+
+            <!-- İNTERAKTİF GÖRSEL VE PINLER -->
+            <div class="relative w-full rounded-2xl overflow-hidden border border-slate-700/80 shadow-2xl bg-slate-950 select-none" style="aspect-ratio: 1024/523;">
+              <picture>
+                <img src="img/floor_plan.svg" alt="Örnek Ev Kat Planı" class="w-full h-full object-cover pointer-events-none">
+              </picture>
+              <!-- Pinlerin Dinamik Enjekte Edildiği Katman -->
+              <div id="floorPlanPinsContainer" class="absolute inset-0"></div>
+            </div>
+          </div>
+
+          <!-- SEÇİLİ ODA DETAY & HIZLI EYLEM KARTI -->
+          <div id="selectedRoomActionCard" class="glass rounded-3xl p-4 border border-amber-500/40 shadow-2xl space-y-3 transition-all bg-gradient-to-br from-slate-900/90 to-slate-950">
+            <!-- renderSelectedRoomActionCard() doldurur -->
+          </div>
+        </div>
+
+        <!-- 📑 GÖRÜNÜM 2: DETAYLI ODA KARTLARI LİSTESİ -->
+        <div id="roomsListView" class="hidden space-y-2.5">
+          <!-- renderRoomsList() 9 odayı doldurur -->
+        </div>
+
+      </div><!-- /#tasksSubRooms -->
+    </div>
+
+    <!-- SEKME 2: TAKVİM & ÖZEL GÜNLER (CALENDAR) -->
+    <div id="tab-calendar" class="tab-view flex-1 flex flex-col hidden px-4 mt-2 space-y-4">
+      
+      <!-- HIZLI EKLE & ABONE OL AKSİYONLARI -->
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="openEventModal()" class="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 active:scale-95 transition">
+          <i class="fa-solid fa-calendar-plus"></i> Özel Gün / Plan Ekle
+        </button>
+        <button onclick="copyIcsLink()" class="py-2.5 px-3 rounded-2xl glass text-slate-300 font-semibold text-xs flex items-center gap-1.5 border border-slate-700 active:scale-95 transition" title="Apple / Google Takvime Abone Ol">
+          <i class="fa-solid fa-share-nodes text-amber-400"></i> Takvime Bağla
+        </button>
+      </div>
+
+      <!-- GERİ SAYIM KARTLARI (YAKLAŞAN EN YAKIN ÖZEL GÜNLER) -->
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-stopwatch text-amber-400"></i> Yaklaşan Özel Günler & Geri Sayım
+        </div>
+        <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1" id="countdownContainer">
+          <!-- Dinamik doldurulur -->
+        </div>
+      </div>
+
+      <!-- AY SEÇİCİ & TAKVİM IZGARASI -->
+      <div class="glass rounded-3xl p-4 border border-slate-800 shadow-xl">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <button onclick="changeMonth(-1)" class="w-8 h-8 rounded-xl bg-slate-800/80 text-slate-300 flex items-center justify-center text-xs active:scale-90 transition">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h3 id="calMonthTitle" class="font-extrabold text-sm text-white tracking-wide">Eylül 2026</h3>
+          <button onclick="changeMonth(1)" class="w-8 h-8 rounded-xl bg-slate-800/80 text-slate-300 flex items-center justify-center text-xs active:scale-90 transition">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <!-- Gün Başlıkları -->
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-500 mb-2">
+          <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div class="text-amber-400/80">Cmt</div><div class="text-amber-400/80">Paz</div>
+        </div>
+
+        <!-- Gün Hücreleri -->
+        <div class="grid grid-cols-7 gap-1 text-xs" id="calGrid"></div>
+      </div>
+
+      <!-- SEÇİLİ GÜNÜN DETAYLARI -->
+      <div class="glass rounded-2xl p-3.5 border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h4 class="text-xs font-bold text-white flex items-center gap-2">
+            <span id="selectedDateTitle">Bugünün Planları</span>
+          </h4>
+          <span id="selectedDateBadge" class="text-[10px] text-slate-400 font-medium">0 etkinlik</span>
+        </div>
+        <div id="selectedDateEvents" class="space-y-2 text-xs">
+          <!-- Dinamik içerik -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SEKME: AKTİVİTELER & YAŞAM (ACTIVITIES) -->
+    <div id="tab-activities" class="tab-view flex-1 flex flex-col hidden px-4 mt-2 space-y-4 pb-16">
+      
+      <!-- ✨ HAFTALIK AİLE ÖZETİ BANNERI -->
+      <div onclick="openWeeklyRecapModal()" class="cursor-pointer glass rounded-2xl p-3 border border-amber-500/30 bg-gradient-to-r from-amber-500/15 via-rose-500/10 to-amber-500/15 flex items-center justify-between shadow-lg hover:border-amber-500/50 active:scale-[0.99] transition">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center text-sm shadow-inner">
+            ✨
+          </span>
+          <div>
+            <span class="text-xs font-bold text-white block">Haftalık Aile Özeti</span>
+            <span class="text-[10px] text-amber-300/80 font-medium">Bu hafta birlikte başardıklarımızı gör</span>
+          </div>
+        </div>
+        <span class="text-xs text-amber-400 font-bold flex items-center gap-1">
+          Aç <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        </span>
+      </div>
+
+      <!-- 🎲 GÜNÜN ARI MACERASI (ÇİFT MİKRO-MACERASI) -->
+      <div id="adventureCard" class="glass rounded-3xl p-4 border border-amber-500/30 shadow-xl space-y-3 bg-gradient-to-br from-amber-950/25 via-slate-900/70 to-slate-900/90">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-base shadow-inner">🎲</span>
+            <div>
+              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                Günün Arı Macerası
+                <span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-semibold">+25 Enerji</span>
+              </h3>
+              <p class="text-[10px] text-slate-400">İlişkinize renk katan günlük mini-görev</p>
+            </div>
+          </div>
+          <button onclick="spinAdventure()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-amber-400 flex items-center justify-center text-xs transition active:rotate-180" title="Başka Bir Macera Çevir 🎲">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </button>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-950/60 border border-amber-500/20 space-y-1.5">
+          <h4 id="adventureTitle" class="text-xs font-bold text-amber-300">Yükleniyor...</h4>
+          <p id="adventureDesc" class="text-[11px] text-slate-300 leading-relaxed">...</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnCompleteAdventure" onclick="completeAdventure()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 active:scale-95 transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-check-circle"></i> Birlikte Yaptık! ✨
+          </button>
+          <span id="adventureCompletedBadge" class="hidden flex-1 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5">
+            ✓ Tamamlandı (+25 Enerji)
+          </span>
+        </div>
+      </div>
+
+      <!-- 🧠 RUH HALİ NABZI (MOOD PULSE) -->
+      <div id="moodPulseCard" class="glass rounded-3xl p-4 border border-violet-500/20 shadow-xl space-y-3 bg-gradient-to-br from-violet-950/20 via-slate-900/60 to-slate-900/90">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center text-sm">🧠</span>
+            <div>
+              <h3 class="text-xs font-bold text-white">Ruh Hali Nabzı</h3>
+              <p class="text-[10px] text-slate-400">Bugün nasılsınız?</p>
+            </div>
+          </div>
+          <div id="moodTodayBadge" class="text-lg hidden"></div>
+        </div>
+        <!-- Emoji seçici (Ana İfadeler) -->
+        <div class="flex justify-between gap-1.5" id="moodEmojiRow">
+          <button onclick="saveMood('😊')" data-emoji="😊" title="Mutlu" class="mood-btn flex-1 py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">😊</button>
+          <button onclick="saveMood('🙂')" data-emoji="🙂" title="İyi" class="mood-btn flex-1 py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🙂</button>
+          <button onclick="saveMood('😐')" data-emoji="😐" title="Normal" class="mood-btn flex-1 py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">😐</button>
+          <button onclick="saveMood('😔')" data-emoji="😔" title="Üzgün" class="mood-btn flex-1 py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">😔</button>
+          <button onclick="saveMood('😤')" data-emoji="😤" title="Sinirli" class="mood-btn flex-1 py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">😤</button>
+        </div>
+
+        <!-- Ekstra seçili emoji gösterge kutucuğu (eğer ana 5'liden farklıysa) -->
+        <div id="moodSelectedExtraPill" class="hidden flex items-center justify-between px-3 py-1.5 rounded-xl bg-violet-500/15 border border-violet-500/30 text-xs text-violet-200">
+          <span class="flex items-center gap-2">
+            <span class="text-slate-400">Bugünkü ifaden:</span>
+            <span id="moodSelectedExtraEmoji" class="text-xl leading-none"></span>
+          </span>
+          <button type="button" onclick="toggleMoreMoods(true)" class="text-[11px] text-violet-300 font-semibold hover:underline flex items-center gap-1">
+            <span>Değiştir</span> <i class="fa-solid fa-pen text-[9px]"></i>
+          </button>
+        </div>
+
+        <!-- Daha fazla ifade açma butonu (Aşağı ok) -->
+        <button type="button" onclick="toggleMoreMoods()" id="btnMoreMoods" class="w-full py-1.5 px-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800 text-[11px] font-semibold text-slate-400 hover:text-violet-300 flex items-center justify-center gap-1.5 transition active:scale-98">
+          <span id="moreMoodsLabel">Daha fazla ifade (Hasta, Yorgun vb.)</span>
+          <i id="moreMoodsIcon" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+        </button>
+
+        <!-- Ekstra emojiler (Genişletilebilir ızgara) -->
+        <div id="moreMoodsContainer" class="hidden space-y-2 pt-1 border-t border-slate-800/60">
+          <div class="text-[10px] text-slate-500 font-medium px-1 flex items-center justify-between">
+            <span>Fiziksel & Sağlık Durumu</span>
+            <span class="text-violet-400/80">Seçmek için tıkla</span>
+          </div>
+          <div class="grid grid-cols-6 gap-1.5">
+            <button onclick="saveMood('🤒')" data-emoji="🤒" data-more="1" title="Ateşli / Hasta" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🤒</button>
+            <button onclick="saveMood('🤧')" data-emoji="🤧" data-more="1" title="Nezle / Grip" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🤧</button>
+            <button onclick="saveMood('🤕')" data-emoji="🤕" data-more="1" title="Ağrılı / Halsiz" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🤕</button>
+            <button onclick="saveMood('🤢')" data-emoji="🤢" data-more="1" title="Midesi Bulanmış" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🤢</button>
+            <button onclick="saveMood('🥱')" data-emoji="🥱" data-more="1" title="Yorgun / Esneyen" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🥱</button>
+            <button onclick="saveMood('😴')" data-emoji="😴" data-more="1" title="Uykulu / Bitkin" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">😴</button>
+          </div>
+          <div class="text-[10px] text-slate-500 font-medium px-1">Duygu & Enerji</div>
+          <div class="grid grid-cols-6 gap-1.5">
+            <button onclick="saveMood('🥰')" data-emoji="🥰" data-more="1" title="Aşık / Sevgi Dolu" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🥰</button>
+            <button onclick="saveMood('🥳')" data-emoji="🥳" data-more="1" title="Kutlama / Çok Mutlu" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🥳</button>
+            <button onclick="saveMood('🤩')" data-emoji="🤩" data-more="1" title="Heyecanlı / Parlayan" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🤩</button>
+            <button onclick="saveMood('🥺')" data-emoji="🥺" data-more="1" title="Duygusal / Masum" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🥺</button>
+            <button onclick="saveMood('🤯')" data-emoji="🤯" data-more="1" title="Kafası Dolu / Stresli" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🤯</button>
+            <button onclick="saveMood('🫠')" data-emoji="🫠" data-more="1" title="Tükenmiş / Eriyen" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🫠</button>
+          </div>
+          <div class="text-[10px] text-slate-500 font-medium px-1">Durum & Mod</div>
+          <div class="grid grid-cols-6 gap-1.5">
+            <button onclick="saveMood('😎')" data-emoji="😎" data-more="1" title="Keyfi Yerinde / Havalı" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">😎</button>
+            <button onclick="saveMood('😇')" data-emoji="😇" data-more="1" title="Huzurlu / Melek Gibi" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">😇</button>
+            <button onclick="saveMood('☕')" data-emoji="☕" data-more="1" title="Kahveye İhtiyacı Var" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">☕</button>
+            <button onclick="saveMood('🥶')" data-emoji="🥶" data-more="1" title="Üşümüş / Soğuk" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🥶</button>
+            <button onclick="saveMood('🥵')" data-emoji="🥵" data-more="1" title="Bunalmış / Sıcak" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">🥵</button>
+            <button onclick="saveMood('😭')" data-emoji="😭" data-more="1" title="Çok Üzgün / Ağlayan" class="mood-btn py-2 rounded-2xl bg-slate-900/80 border border-slate-700 text-xl flex items-center justify-center transition active:scale-95 hover:border-violet-500/50">😭</button>
+          </div>
+        </div>
+        <!-- Eş mood göstergesi -->
+        <div id="moodPartnerRow" class="hidden flex items-center justify-center gap-2 text-xs text-slate-400 pt-1">
+          <span id="moodPartnerText"></span>
+        </div>
+        <!-- Son 14 günün zaman çizgisi -->
+        <div class="space-y-1.5">
+          <div class="text-[10px] text-slate-500 font-semibold px-1">Son 14 Gün</div>
+          <div id="moodTimeline" class="flex gap-1 overflow-x-auto no-scrollbar pb-0.5">
+            <!-- Dinamik doldurulur -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 🗳️ KARAR JURiSi -->
+      <div id="decisionJuryCard" class="glass rounded-3xl p-4 border border-teal-500/20 shadow-xl space-y-3 bg-gradient-to-br from-teal-950/20 via-slate-900/60 to-slate-900/90">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-teal-500/20 border border-teal-500/30 flex items-center justify-center text-sm">🗳️</span>
+            <div>
+              <h3 class="text-xs font-bold text-white">Karar Jürisi</h3>
+              <p class="text-[10px] text-slate-400">Bağımsız oy, birlikte karar</p>
+            </div>
+          </div>
+          <button onclick="openDecisionModal()" class="py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-600 text-white font-bold text-xs flex items-center gap-1 shadow-md active:scale-95 transition">
+            <i class="fa-solid fa-plus"></i> Soru Ekle
+          </button>
+        </div>
+        <div id="decisionsList" class="space-y-2">
+          <!-- Dinamik doldurulur -->
+        </div>
+      </div>
+
+      <!-- 1. BİZİM AŞK KÖŞEMİZ (PING-PONG) -->
+      <div id="lovePingCard" class="glass rounded-3xl p-4 border border-rose-500/25 shadow-xl space-y-3.5 bg-gradient-to-br from-rose-950/25 via-slate-900/60 to-slate-900/90">
+        <!-- Dinamik renderLove() doldurur -->
+      </div>
+
+      <!-- 2. BİRLİKTE İZLEME LİSTESİ (SADECE İZLENECEKLER) -->
+      <div id="moviesCard" class="glass rounded-3xl p-4 border border-slate-800 shadow-xl space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-sm text-amber-400">
+              <i class="fa-solid fa-film"></i>
+            </span>
+            <div>
+              <h3 class="text-xs font-bold text-white">Birlikte İzleme Listesi</h3>
+              <p class="text-[10px] text-slate-400">Sıradaki filmlerimiz & öncelikler</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="moviesCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">0 Film</span>
+            <button onclick="scrollToWatchedMovies()" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1" title="İzlenenler bölümüne git">
+              <span>🏆 İzlenenler</span> <i class="fa-solid fa-arrow-down text-[8px]"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- CANLI FİLM ARAMA (TMDB API) -->
+        <div class="relative">
+          <div class="relative">
+            <input type="text" id="movieSearchInput" placeholder="Film ara... (Örn: Interstellar, Kuru Otlar)" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl pl-9 pr-8 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 font-medium transition" autocomplete="off">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-500 text-xs"></i>
+            <button id="movieSearchClear" onclick="clearMovieSearch()" class="hidden absolute right-2.5 top-2 text-slate-500 hover:text-white p-1 text-xs">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <!-- Canlı Arama Sonuçları Dropdown -->
+          <div id="movieSearchResults" class="absolute left-0 right-0 top-12 z-30 bg-slate-900/98 border border-slate-700 rounded-2xl shadow-2xl backdrop-blur-md max-h-72 overflow-y-auto hidden divide-y divide-slate-800"></div>
+        </div>
+
+        <!-- Sürükle Bırak Sıralama Bilgi Notu -->
+        <div id="movieReorderHint" class="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-0.5">
+          <span class="flex items-center gap-1.5 font-medium text-amber-400/90">
+            <i class="fa-solid fa-arrows-up-down text-[10px]"></i>
+            <span>Sırayı değiştirmek için basıp kaydırın</span>
+          </span>
+          <span class="text-[10px] text-slate-500 font-mono">Öncelik</span>
+        </div>
+
+        <!-- FİLM LİSTESİ -->
+        <div id="moviesListContainer" class="space-y-2 pt-1">
+          <!-- Dinamik doldurulur -->
+        </div>
+      </div>
+
+      <!-- 🏆 3. BİRLİKTE İZLEDİKLERİMİZ & SİNEMA KULÜBÜ (AYRI BÖLÜM!) -->
+      <div id="watchedMoviesCard" class="glass rounded-3xl p-4 border border-amber-500/25 shadow-xl space-y-3.5 bg-gradient-to-br from-amber-950/20 via-slate-900/60 to-slate-900/90 scroll-mt-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-sm shadow-sm">
+              🏆
+            </span>
+            <div>
+              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                Birlikte İzlediklerimiz
+                <span id="watchedMoviesAvgBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30 hidden">⭐ 0.0</span>
+              </h3>
+              <p class="text-[10px] text-slate-400">Sinema Arşivimiz & Puanlarımız</p>
+            </div>
+          </div>
+          <span id="watchedCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0 Film</span>
+        </div>
+
+        <!-- Sıralama Butonları -->
+        <div class="flex items-center justify-between pt-0.5">
+          <div class="flex rounded-xl bg-slate-900/90 p-0.5 border border-slate-800 text-[10px]">
+            <button onclick="setWatchedSort('date')" id="btn-sort-watched-date" class="px-2.5 py-1 rounded-lg font-bold bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+              📅 En Son İzlenen
+            </button>
+            <button onclick="setWatchedSort('rating')" id="btn-sort-watched-rating" class="px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white transition">
+              ⭐ En Yüksek Puan
+            </button>
+          </div>
+          <span class="text-[10px] text-slate-500">Puanlamak için karta dokunun</span>
+        </div>
+
+        <!-- İZLENEN FİLMLER LİSTESİ -->
+        <div id="watchedMoviesListContainer" class="space-y-2.5 pt-1">
+          <!-- Dinamik doldurulur -->
+        </div>
+      </div>
+
+      <!-- 3. FİT ÇİFT KARTI -->
+      <div id="fitCoupleCard" class="glass rounded-3xl p-4 border border-blue-500/20 shadow-xl space-y-3.5 bg-gradient-to-br from-blue-950/20 via-slate-900/60 to-slate-900/90">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-sm text-blue-400">
+              <i class="fa-solid fa-person-running"></i>
+            </span>
+            <div>
+              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                Fit Çift 🏃
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 font-semibold">Manuel Giriş</span>
+              </h3>
+              <p class="text-[10px] text-slate-400">Kilo Takibi & Hedefler</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="openTargetModal()" class="w-8 h-8 rounded-xl bg-slate-800/80 border border-slate-700 text-amber-400 hover:text-white flex items-center justify-center text-xs transition active:scale-95" title="Hedef Kilo Belirle">
+              <i class="fa-solid fa-bullseye"></i>
+            </button>
+            <button onclick="openWeightModal()" class="py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-bold text-xs flex items-center gap-1 shadow-md shadow-blue-500/20 active:scale-95 transition">
+              <i class="fa-solid fa-plus"></i> Kilo Gir
+            </button>
+          </div>
+        </div>
+
+        <!-- İKİLİ ÖZET KARTLARI (DENİZ & ECE) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- DENİZ -->
+          <div class="p-3 rounded-2xl bg-slate-900/85 border border-blue-500/30 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-blue-400 flex items-center gap-1">
+                👨🏻‍💻 Deniz
+              </span>
+              <span id="fitMember1Trend" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300">--</span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span id="fitMember1Current" class="text-xl font-black text-white font-mono">--</span>
+              <span class="text-[11px] text-slate-400">kg</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-400">
+              <span>Hedef: <strong id="fitMember1Target" class="text-white">75.0</strong></span>
+              <span id="fitMember1Remaining" class="text-blue-300 font-semibold">-- kaldı</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+              <div id="fitMember1ProgressBar" class="bg-blue-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- ECE -->
+          <div class="p-3 rounded-2xl bg-slate-900/85 border border-rose-500/30 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-rose-400 flex items-center gap-1">
+                👩🏻‍💼 Ece
+              </span>
+              <span id="fitMember2Trend" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300">--</span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span id="fitMember2Current" class="text-xl font-black text-white font-mono">--</span>
+              <span class="text-[11px] text-slate-400">kg</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-400">
+              <span>Hedef: <strong id="fitMember2Target" class="text-white">54.0</strong></span>
+              <span id="fitMember2Remaining" class="text-rose-300 font-semibold">-- kaldı</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+              <div id="fitMember2ProgressBar" class="bg-rose-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KİLO GRAFİĞİ (CHART.JS DUAL LINE) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between px-1 text-[11px] text-slate-400">
+            <span class="font-semibold text-slate-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-chart-line text-blue-400"></i> Kilo Gelişim Grafiği
+            </span>
+            <span class="text-[10px] text-slate-500">Son 30 Gün</span>
+          </div>
+          <div class="relative h-52 w-full bg-slate-900/90 rounded-2xl p-2.5 border border-slate-800">
+            <canvas id="weightChart"></canvas>
+          </div>
+        </div>
+
+        <!-- SON TARTI GEÇMİŞİ LİSTESİ -->
+        <div class="space-y-1.5 pt-1">
+          <div class="flex items-center justify-between px-1 text-[11px] text-slate-400 font-semibold">
+            <span>Son Ölçümler</span>
+            <span id="fitTotalEntriesBadge" class="text-[10px] text-slate-500">0 kayıt</span>
+          </div>
+          <div id="weightHistoryList" class="space-y-1.5 max-h-48 overflow-y-auto">
+            <!-- Dinamik doldurulur -->
+          </div>
+        </div>
+      </div>
+
+</div>
+
+    <!-- SEKME 3: FİNANS & FATURALAR (FINANCE / BUDGET) -->
+    <div id="tab-finance" class="tab-view flex-1 flex flex-col hidden px-4 mt-2 space-y-3.5 pb-16">
+
+      <!-- 🎯 BUDGET APP HERO KARTI (SARI & LACİVERT ÖZEL TASARIM) -->
+      <div class="glass rounded-3xl p-4 border border-amber-500/40 shadow-2xl space-y-3 bg-gradient-to-br from-amber-500/15 via-slate-900/90 to-blue-950/30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 flex items-center justify-center text-xs font-black shadow-md shadow-amber-500/20">
+              $
+            </div>
+            <div>
+              <span class="text-xs font-black text-white">Aylık Bütçe Planı</span>
+              <span id="budgetStatusBadge" class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Dengeli</span>
+            </div>
+          </div>
+          <button onclick="openBudgetModal()" class="py-1 px-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white text-[11px] font-semibold flex items-center gap-1 border border-slate-700 active:scale-95 transition" title="Bütçe Limiti Belirle">
+            <i class="fa-solid fa-pen text-amber-400 text-[10px]"></i> Hedef Belirle
+          </button>
+        </div>
+
+        <!-- Bütçe Tüketim Çubuğu -->
+        <div class="space-y-1.5">
+          <div class="flex items-baseline justify-between text-xs">
+            <div>
+              <span class="text-[10px] text-slate-400 block font-medium">Toplam Harcanan</span>
+              <span id="budgetSpentAmount" class="text-lg font-black text-white font-mono">0 ₺</span>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] text-slate-400 block font-medium">Kalan Bütçe</span>
+              <span id="budgetRemainingAmount" class="text-xl font-black text-emerald-400 font-mono">0 ₺</span>
+            </div>
+          </div>
+
+          <!-- Renkli İlerleme Çubuğu -->
+          <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden p-0.5 border border-slate-700/50 flex">
+            <div id="budgetProgressBar" class="bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 h-full rounded-full transition-all duration-700 shadow-sm" style="width: 0%"></div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+            <span id="budgetSpentPct" class="font-mono font-bold text-slate-300">%0 harcandı</span>
+            <span id="budgetTargetAmount" class="font-mono text-slate-400">Hedef: 35.000 ₺</span>
+          </div>
+        </div>
+
+        <!-- Günlük Limit & Rehber Notu -->
+        <div id="budgetDailyBox" class="p-2.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-base">📅</span>
+            <div>
+              <div id="budgetDaysLeftText" class="text-[11px] text-slate-300 font-medium">Ayın bitmesine 11 gün var</div>
+              <div class="text-[10px] text-slate-500">Kalan gün başına serbest limit</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div id="budgetDailyAllowance" class="text-xs font-black text-amber-400 font-mono">0 ₺ / gün</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HIZLI AKSİYONLAR -->
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="openExpenseModal()" class="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-95 transition">
+          <i class="fa-solid fa-plus-circle"></i> Yeni Harcama Ekle
+        </button>
+        <button onclick="openBillModal()" class="py-2.5 px-3 rounded-2xl glass text-slate-300 font-semibold text-xs flex items-center gap-1.5 border border-slate-700 active:scale-95 transition">
+          <i class="fa-solid fa-file-invoice text-amber-400"></i> Fatura Ekle
+        </button>
+      </div>
+
+      <!-- ⚡ 3 DOKUNUŞ HIZLI HARCAMA ÇUBUĞU -->
+      <div class="glass rounded-3xl p-3.5 border border-emerald-500/25 shadow-xl space-y-2.5 bg-gradient-to-br from-emerald-950/20 via-slate-900/60 to-slate-900/90">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt text-emerald-400"></i> Hızlı Harcama (3 Saniye)
+          </span>
+          <span class="text-[10px] text-emerald-300/80 font-mono">+5 Kovan Enerjisi</span>
+        </div>
+
+        <!-- Tutar & Açıklama Girişi -->
+        <div class="flex items-center gap-2">
+          <div class="relative w-28 shrink-0">
+            <input type="text" inputmode="decimal" id="quickExpenseAmount" placeholder="0" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl pl-3 pr-6 py-2 text-sm font-mono font-bold text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500">
+            <span class="absolute right-2.5 top-2.5 text-xs font-bold text-slate-400">₺</span>
+          </div>
+          <input type="text" id="quickExpenseTitle" placeholder="Açıklama (İsteğe bağlı)" class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <!-- Kategori & Ödeyen & Kaydet -->
+        <div class="flex items-center justify-between gap-1.5 flex-wrap pt-0.5">
+          <!-- Hızlı Kategori Seçici (Yatay Kaydırılabilir) -->
+          <div class="quick-cat-scroll rounded-xl bg-slate-900/90 p-1 border border-slate-800 gap-1 max-w-[210px] sm:max-w-[240px]" id="quickExpenseCatGroup">
+            <button type="button" onclick="setQuickExpCat('market')" data-cat="market" class="quick-cat-btn px-2 py-1 rounded-lg text-xs bg-emerald-500/25 text-emerald-300 font-bold border border-emerald-500/40" title="Market">🛒</button>
+            <button type="button" onclick="setQuickExpCat('yemek')" data-cat="yemek" class="quick-cat-btn px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white" title="Yemek">🍔</button>
+            <button type="button" onclick="setQuickExpCat('araba')" data-cat="araba" class="quick-cat-btn px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white" title="Araç / Yakıt">🚗</button>
+            <button type="button" onclick="setQuickExpCat('ev')" data-cat="ev" class="quick-cat-btn px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white" title="Ev & Yaşam">🏠</button>
+            <button type="button" onclick="setQuickExpCat('fatura')" data-cat="fatura" class="quick-cat-btn px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white" title="Fatura">🧾</button>
+            <button type="button" onclick="setQuickExpCat('alisveris')" data-cat="alisveris" class="quick-cat-btn px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white" title="Giyim / Alışveriş">🛍️</button>
+            <button type="button" onclick="setQuickExpCat('medikal')" data-cat="medikal" class="quick-cat-btn px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white" title="Sağlık">💊</button>
+            <button type="button" onclick="setQuickExpCat('keyif')" data-cat="keyif" class="quick-cat-btn px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white" title="Keyif">🎉</button>
+            <button type="button" onclick="setQuickExpCat('pazaryeri')" data-cat="pazaryeri" class="quick-cat-btn px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white" title="Pazaryerleri (Trendyol / Hepsiburada)">📦</button>
+            <button type="button" onclick="setQuickExpCat('kredikarti')" data-cat="kredikarti" class="quick-cat-btn px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white" title="Kredi Kartı">💳</button>
+            <button type="button" onclick="setQuickExpCat('borc')" data-cat="borc" class="quick-cat-btn px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white" title="Borç / Taksit">🏷️</button>
+          </div>
+
+          <!-- Ödeyen Seçici & Kaydet Butonu -->
+          <div class="flex items-center gap-1.5">
+            <div class="flex rounded-xl bg-slate-900/90 p-1 border border-slate-800 text-[10px] font-bold">
+              <button type="button" onclick="setQuickExpPayer('member1')" id="quickExpPayerMember1" class="px-2 py-1 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/30">👨🏻‍💻</button>
+              <button type="button" onclick="setQuickExpPayer('member2')" id="quickExpPayerMember2" class="px-2 py-1 rounded-lg text-slate-400 hover:text-white">👩🏻‍💼</button>
+            </div>
+            <button onclick="submitQuickExpense()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs shadow-md shadow-emerald-500/20 active:scale-95 transition">
+              Kaydet 💳
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORTAK EV & AİLE BÜTÇESİ KARTI -->
+      <div class="glass rounded-3xl p-4 border border-slate-800 shadow-xl space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400 font-medium flex items-center gap-1.5">
+            <i class="fa-solid fa-house-chimney text-amber-400"></i> Ortak Ev Bütçesi & Giderler
+          </span>
+          <span id="financeCurrentMonth" class="text-slate-400 text-[11px] font-mono font-semibold">Eylül 2026</span>
+        </div>
+
+        <div class="flex items-baseline justify-between pt-1">
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase font-semibold">Bu Ay Toplam Ev Harcaması</div>
+            <div id="financeTotalSpent" class="text-2xl font-black text-white font-mono">0,00 ₺</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400 uppercase font-semibold">Toplam Kayıt</div>
+            <div id="financeExpenseCount" class="text-base font-bold text-amber-400 font-mono">0 Harcama</div>
+          </div>
+        </div>
+
+        <!-- Deniz / Ece Harcama Dağılımı Çubuğu -->
+        <div class="space-y-1.5 pt-1">
+          <div class="h-2.5 w-full bg-slate-800 rounded-full overflow-hidden flex" id="financeBalanceBar">
+            <div id="financeMember1Bar" class="bg-blue-500 h-full transition-all duration-500" style="width: 50%"></div>
+            <div id="financeMember2Bar" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-semibold">
+            <span class="text-blue-300 flex items-center gap-1">👨🏻‍💻 Deniz'ın Ödediği: <span id="financeMember1Paid" class="font-mono">0 ₺</span></span>
+            <span class="text-rose-300 flex items-center gap-1">👩🏻‍💼 Ece'in Ödediği: <span id="financeMember2Paid" class="font-mono">0 ₺</span></span>
+          </div>
+        </div>
+
+        <!-- Ev Bütçesi Durum Mesajı -->
+        <div id="financeSettlementBox" class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-2.5 text-xs">
+          <span class="text-xl">🏠</span>
+          <div class="flex-1 min-w-0">
+            <p id="financeSettlementText" class="font-semibold text-amber-200 text-xs">Evimizin bu ayki tüm giderlerini birlikte takip ediyoruz. ❤️</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALT SEKMELER: HARCAMALAR vs GRAFİK vs AYLIK FATURALAR -->
+      <div class="grid grid-cols-3 gap-1 rounded-2xl bg-slate-900/80 p-1 border border-slate-800">
+        <button onclick="switchFinanceSubTab('expenses')" id="btn-sub-expenses" class="py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow transition flex items-center justify-center gap-1">
+          <span>💸 Harcama</span> <span class="text-[10px] opacity-80">(<span id="countExpenses">0</span>)</span>
+        </button>
+        <button onclick="switchFinanceSubTab('chart')" id="btn-sub-chart" class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1">
+          <i class="fa-solid fa-chart-pie text-xs"></i> <span>Grafik</span>
+        </button>
+        <button onclick="switchFinanceSubTab('bills')" id="btn-sub-bills" class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1">
+          <span>📑 Fatura</span> <span class="text-[10px] opacity-80">(<span id="countBills">0</span>)</span>
+        </button>
+      </div>
+
+      <!-- FİNANS ALT İÇERİK 1: HARCAMA LİSTESİ & FİLTRELER -->
+      <div id="financeSubExpenses" class="space-y-2.5">
+        
+        <!-- HARCAMA FİLTRE ÇUBUĞU (KİŞİ & KATEGORİ) -->
+        <div class="space-y-2 pb-1 pt-0.5">
+          <!-- Kişi Segment Butonları -->
+          <div class="grid grid-cols-3 gap-1 rounded-2xl bg-slate-900/90 p-1 border border-slate-800 text-xs font-bold">
+            <button type="button" onclick="setExpensePayerFilter('all')" id="payerFilterAll" class="py-1.5 rounded-xl bg-amber-500 text-slate-950 transition">Hepsi</button>
+            <button type="button" onclick="setExpensePayerFilter('Deniz')" id="payerFilterMember1" class="py-1.5 rounded-xl text-slate-400 hover:text-white transition">👨🏻‍💻 Deniz</button>
+            <button type="button" onclick="setExpensePayerFilter('Ece')" id="payerFilterMember2" class="py-1.5 rounded-xl text-slate-400 hover:text-white transition">👩🏻‍💼 Ece</button>
+          </div>
+
+          <!-- Yatay Kaydırılabilir Kategori Çipleri -->
+          <div class="quick-cat-scroll gap-1.5 py-1 text-xs" id="expenseCatFilterContainer">
+            <button type="button" onclick="setExpenseCatFilter('all')" data-filter-cat="all" class="cat-chip active px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>🌟</span> Tümü
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('market')" data-filter-cat="market" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>🛒</span> Market
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('yemek')" data-filter-cat="yemek" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>🍔</span> Yemek
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('araba')" data-filter-cat="araba" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>🚗</span> Araç
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('ev')" data-filter-cat="ev" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>🏠</span> Ev
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('fatura')" data-filter-cat="fatura" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>🧾</span> Fatura
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('alisveris')" data-filter-cat="alisveris" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>🛍️</span> Alışveriş
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('medikal')" data-filter-cat="medikal" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>💊</span> Sağlık
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('keyif')" data-filter-cat="keyif" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>🎉</span> Keyif
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('pazaryeri')" data-filter-cat="pazaryeri" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>📦</span> Pazaryeri
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('kredikarti')" data-filter-cat="kredikarti" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>💳</span> Kredi Kartı
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('borc')" data-filter-cat="borc" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>🏷️</span> Borç
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('gelir')" data-filter-cat="gelir" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>💼</span> Gelir
+            </button>
+            <button type="button" onclick="setExpenseCatFilter('ozel')" data-filter-cat="ozel" class="cat-chip px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-slate-300 font-semibold text-[11px] flex items-center gap-1.5">
+              <span>💍</span> Özel
+            </button>
+          </div>
+
+          <!-- Aktif Filtre Özeti (Filtre seçilince görünür) -->
+          <div id="activeFilterSummary" class="hidden flex items-center justify-between px-2 text-[11px] text-slate-400 font-medium">
+            <span id="activeFilterLabel">Market harcamaları</span>
+            <span id="activeFilterTotal" class="font-mono font-bold text-amber-400">0 ₺ (0 kayıt)</span>
+          </div>
+        </div>
+
+        <div id="expenseListContainer" class="space-y-2">
+          <!-- Dinamik doldurulur -->
+        </div>
+      </div>
+          <!-- Dinamik doldurulur -->
+        </div>
+      </div>
+
+      <!-- FİNANS ALT İÇERİK 2: HARCAMA GRAFİĞİ & ANALİZİ -->
+      <div id="financeSubChart" class="space-y-3 hidden">
+        <!-- GRAFİK KARTI -->
+        <div class="glass rounded-3xl p-4 border border-slate-800 shadow-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-amber-400"></i> Kategori Bazlı Dağılım
+            </span>
+            <span id="chartMonthLabel" class="text-[11px] font-mono text-slate-400">Eylül 2026</span>
+          </div>
+
+          <!-- Chart.js Donut Canvas & Center Overlay -->
+          <div class="relative flex items-center justify-center py-2">
+            <div class="w-48 h-48 sm:w-56 sm:h-56 relative flex items-center justify-center">
+              <canvas id="expenseChartCanvas"></canvas>
+              <div id="chartCenterInfo" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                <span class="text-[10px] text-slate-400 uppercase font-semibold">Toplam</span>
+                <span id="chartCenterTotal" class="text-sm font-black text-white font-mono">0 ₺</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kategori İlerleme Çubukları & Detay Listesi -->
+          <div id="chartCategoryList" class="space-y-2.5 pt-2 border-t border-slate-800/80">
+            <!-- Dinamik Kategori Barları -->
+          </div>
+        </div>
+
+        <!-- KİŞİ HARCAMA KARŞILAŞTIRMASI -->
+        <div class="glass rounded-3xl p-4 border border-slate-800 shadow-xl space-y-3">
+          <div class="flex items-center justify-between text-xs font-bold text-white">
+            <span class="flex items-center gap-2">
+              <i class="fa-solid fa-user-group text-blue-400"></i> Kim Ne Kadar Harcadı?
+            </span>
+          </div>
+          
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div class="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-center space-y-1">
+              <div class="text-[11px] font-bold text-blue-300">👨🏻‍💻 Deniz</div>
+              <div id="chartMember1Total" class="text-base font-black text-white font-mono">0 ₺</div>
+              <div id="chartMember1Meta" class="text-[10px] text-blue-200/70 font-semibold">%50 • 0 Harcama</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-center space-y-1">
+              <div class="text-[11px] font-bold text-rose-300">👩🏻‍💼 Ece</div>
+              <div id="chartMember2Total" class="text-base font-black text-white font-mono">0 ₺</div>
+              <div id="chartMember2Meta" class="text-[10px] text-rose-200/70 font-semibold">%50 • 0 Harcama</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EN YÜKSEK HARCAMA & İSTATİSTİKLER -->
+        <div id="chartStatsBox" class="glass rounded-2xl p-3.5 border border-slate-800 flex items-center justify-between text-xs">
+          <div>
+            <div class="text-[10px] text-slate-400 font-semibold uppercase">Ayın En Yüksek Harcaması</div>
+            <div id="chartMaxExpenseTitle" class="font-bold text-white mt-0.5">-</div>
+          </div>
+          <div class="text-right">
+            <div id="chartMaxExpenseAmount" class="text-sm font-black text-amber-400 font-mono">0 ₺</div>
+            <div id="chartMaxExpenseDate" class="text-[10px] text-slate-400">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FİNANS ALT İÇERİK 3: SABİT FATURALAR KONTROL LİSTESİ -->
+      <div id="financeSubBills" class="space-y-3 hidden">
+        <div class="glass rounded-2xl p-3 border border-slate-800 flex items-center justify-between text-xs">
+          <div>
+            <div class="font-bold text-white">Aylık Fatura Durumu</div>
+            <div id="billsStatusSummary" class="text-[11px] text-slate-400 mt-0.5">0 / 0 ödendi</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400">Kalan Fatura Tutarı</div>
+            <div id="billsPendingAmount" class="font-bold text-amber-400 font-mono text-sm">0,00 ₺</div>
+          </div>
+        </div>
+        <div id="billsListContainer" class="space-y-2">
+          <!-- Dinamik doldurulur -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SEKME 4: ARAÇ (34ABC123) & GARANTİ TAKİBİ (GARAGE) -->
+    <div id="tab-garage" class="tab-view flex-1 flex flex-col hidden px-4 mt-2 space-y-4 pb-16">
+      
+      <!-- ALT SEKMELER: ARAÇ DEFTERİ vs CİHAZ GARANTİLERİ -->
+      <div class="flex rounded-2xl bg-slate-900/80 p-1 border border-slate-800">
+        <button onclick="switchGarageSubTab('vehicle')" id="btn-sub-vehicle" class="flex-1 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow transition">
+          🚗 34ABC123 Defteri
+        </button>
+        <button onclick="switchGarageSubTab('warranties')" id="btn-sub-warranties" class="flex-1 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">
+          🛡️ Cihaz & Garanti (<span id="countWarranties">0</span>)
+        </button>
+      </div>
+
+      <!-- GARAJ ALT İÇERİK 1: 34ABC123 ARAÇ DEFTERİ -->
+      <div id="garageSubVehicle" class="space-y-4">
+        <!-- PLAKA & MODEL KARTI -->
+        <div class="glass rounded-3xl p-4 border border-slate-800 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="inline-flex items-center border-2 border-slate-300 rounded-lg overflow-hidden bg-white shadow-sm">
+              <span class="bg-blue-700 text-white font-black text-[10px] px-1.5 py-0.5 tracking-tighter">TR</span>
+              <span id="cardVehPlate" class="text-slate-950 font-black tracking-wider text-sm px-2 py-0.5 font-mono">34 ABC 123</span>
+            </div>
+            <button onclick="openEditVehicleModal()" class="py-1.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 active:scale-95 transition">
+              <i class="fa-solid fa-pen text-amber-400"></i> Düzenle
+            </button>
+          </div>
+          <div>
+            <h3 id="cardVehBrand" class="text-lg font-black text-white leading-tight">Örnek Araç</h3>
+            <p id="cardVehNotes" class="text-xs text-slate-400 mt-0.5">Periyodik bakım notları.</p>
+          </div>
+
+          <!-- KM & YAĞ BAKIMI İLERLEME ÇUBUĞU -->
+          <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400 flex items-center gap-1">
+                <i class="fa-solid fa-gauge text-blue-400"></i> Güncel Kilometre:
+              </span>
+              <span id="cardVehKm" class="text-white font-mono font-bold text-sm">94.500 km</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Hedef Yağ Bakımı:</span>
+              <span id="cardVehNextOil" class="font-mono text-amber-400 font-semibold">105.000 km</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+              <div id="cardVehOilBar" class="bg-gradient-to-r from-emerald-500 to-amber-500 h-full rounded-full transition-all duration-500" style="width: 70%"></div>
+            </div>
+            <div class="text-right text-[10px] font-bold text-emerald-400" id="cardVehOilRemaining">
+              10.500 km kaldı
+            </div>
+          </div>
+
+          <!-- RESMİ TARİHLER GERİ SAYIM GRİD -->
+          <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+            <div class="p-2.5 rounded-2xl bg-slate-900/80 border border-slate-800/80">
+              <div class="text-[10px] text-slate-400 mb-0.5">🛠️ Muayene</div>
+              <div id="cardVehInspCountdown" class="text-xs font-bold text-white">--</div>
+              <div id="cardVehInspDate" class="text-[9px] text-slate-500 mt-0.5 font-mono">--</div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-slate-900/80 border border-slate-800/80">
+              <div class="text-[10px] text-slate-400 mb-0.5">🛡️ Sigorta</div>
+              <div id="cardVehInsurCountdown" class="text-xs font-bold text-white">--</div>
+              <div id="cardVehInsurDate" class="text-[9px] text-slate-500 mt-0.5 font-mono">--</div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-slate-900/80 border border-slate-800/80">
+              <div class="text-[10px] text-slate-400 mb-0.5">📑 Kasko</div>
+              <div id="cardVehKaskoCountdown" class="text-xs font-bold text-white">--</div>
+              <div id="cardVehKaskoDate" class="text-[9px] text-slate-500 mt-0.5 font-mono">--</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BAKIM VE SERVİS GEÇMİŞİ -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-wrench text-amber-400"></i> Bakım & Servis Geçmişi
+            </h4>
+            <button onclick="openVehicleLogModal()" class="py-1.5 px-2.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 border border-blue-500/30 font-semibold text-xs flex items-center gap-1 active:scale-95 transition">
+              <i class="fa-solid fa-plus"></i> Kayıt Ekle
+            </button>
+          </div>
+          <div id="vehicleLogListContainer" class="space-y-2">
+            <!-- Dinamik doldurulur -->
+          </div>
+        </div>
+      </div>
+
+      <!-- GARAJ ALT İÇERİK 2: CİHAZ & GARANTİ TAKİBİ -->
+      <div id="garageSubWarranties" class="space-y-3 hidden">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="openWarrantyModal()" class="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 active:scale-95 transition">
+            <i class="fa-solid fa-plus-circle"></i> Yeni Cihaz & Garanti Ekle
+          </button>
+        </div>
+
+        <div id="warrantiesListContainer" class="space-y-2.5">
+          <!-- Dinamik doldurulur -->
+        </div>
+      </div>
+
+      <!-- 3. SİSTEM GÜVENLİĞİ & FELAKET KURTARMA (DISASTER RECOVERY - SADECE DENİZ) -->
+      <div id="disasterRecoveryCard" class="glass rounded-3xl p-4 border border-slate-800 shadow-xl space-y-3 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/15 hidden">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-sm text-amber-400">
+              <i class="fa-solid fa-shield-halved"></i>
+            </span>
+            <div>
+              <h4 class="text-xs font-bold text-white">Sistem & Felaket Kurtarma</h4>
+              <p class="text-[10px] text-slate-400">Canlı Veri Yedeği ve Sistem Sağlığı</p>
+            </div>
+          </div>
+          <span id="systemHealthBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Sağlıklı
+          </span>
+        </div>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Tüm görevleriniz, harcamalarınız, faturalarınız, araç defteri, garantiler, kilo takibi ve aşk geçmişiniz tek tıkla ZIP arşivi olarak indirilebilir.
+        </p>
+
+        <!-- Sistem Metrikleri Grid -->
+        <div class="grid grid-cols-3 gap-2 text-center text-[10px]">
+          <div class="p-2 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-slate-500">Boş Disk</div>
+            <div id="sysDiskFree" class="font-mono font-bold text-slate-300 mt-0.5">--</div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-slate-500">Oto-Yedek</div>
+            <div id="sysBackupsCount" class="font-mono font-bold text-slate-300 mt-0.5">--</div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-slate-500">PHP Sürümü</div>
+            <div id="sysPhpVersion" class="font-mono font-bold text-slate-300 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <button onclick="downloadLiveBackup()" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 active:scale-95 transition">
+            <i class="fa-solid fa-file-zipper"></i> Tüm Verileri ZIP Olarak İndir
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+
+  <!-- ⚡ FAB - HIZLI EYLEM BUTONU -->
+  <button id="fabBtn" onclick="triggerFAB()" class="fixed right-4 bottom-20 z-50 w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 shadow-xl shadow-amber-500/30 flex items-center justify-center text-xl font-black active:scale-90 transition hover:scale-105 border-2 border-amber-300/30">
+    <i class="fa-solid fa-plus"></i>
+  </button>
+
+  <!-- ALT SABİT MENÜ (BOTTOM NAVIGATION) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 glass border-t border-slate-800/80 nav-safe">
+    <div class="max-w-md mx-auto grid grid-cols-5 py-2 text-center">
+      <button onclick="switchTab('tasks')" id="nav-btn-tasks" class="flex flex-col items-center gap-1 text-slate-500 transition">
+        <i class="fa-solid fa-list-check text-lg"></i>
+        <span class="text-[10px] font-bold">Görevler</span>
+      </button>
+
+      <button onclick="switchTab('calendar')" id="nav-btn-calendar" class="flex flex-col items-center gap-1 text-slate-500 transition">
+        <i class="fa-solid fa-calendar-days text-lg"></i>
+        <span class="text-[10px] font-bold">Takvim</span>
+      </button>
+
+      <button onclick="switchTab('home')" id="nav-btn-home" class="flex flex-col items-center gap-1 text-amber-400 transition">
+        <i class="fa-solid fa-house text-lg"></i>
+        <span class="text-[10px] font-bold">Kovan</span>
+      </button>
+
+      <button onclick="switchTab('finance')" id="nav-btn-finance" class="flex flex-col items-center gap-1 text-slate-500 transition">
+        <i class="fa-solid fa-wallet text-lg"></i>
+        <span class="text-[10px] font-bold">Finans</span>
+      </button>
+
+      <button onclick="switchTab('activities')" id="nav-btn-activities" class="flex flex-col items-center gap-1 text-slate-500 transition">
+        <i class="fa-solid fa-heart text-lg text-rose-400"></i>
+        <span class="text-[10px] font-bold">Biz</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- GELEN AŞK BİLDİRİMİ TOP-ISLAND KARTI -->
+  <div id="loveSlideUpBanner" class="fixed top-3 left-3 right-3 max-w-md mx-auto z-50 transform -translate-y-64 opacity-0 transition-all duration-500 pointer-events-none">
+    <div class="glass rounded-3xl p-3.5 border border-rose-500/40 shadow-2xl bg-gradient-to-r from-rose-950/95 via-slate-900/95 to-slate-950/95 backdrop-blur-xl space-y-2.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-2xl animate-bounce">🥰</span>
+          <div class="min-w-0">
+            <div id="loveBannerTitle" class="text-xs font-black text-rose-300 truncate">Deniz sana aşkını gönderdi!</div>
+            <div class="text-[11px] text-slate-300 font-medium">"Aşkumu çok severim!"</div>
+          </div>
+        </div>
+        <button onclick="dismissLoveBanner()" class="w-6 h-6 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-[10px] shrink-0 pointer-events-auto transition" title="Kapat">✕</button>
+      </div>
+      <div class="pt-2 border-t border-rose-500/20 flex items-center justify-between gap-1.5 pointer-events-auto">
+        <span class="text-[10px] text-rose-300/80 font-semibold shrink-0">İfade ile yanıtla:</span>
+        <div class="flex items-center gap-1.5 flex-1 justify-end">
+          <button onclick="respondLove('💖', 'Aşkuma aşuğum! 💕')" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-rose-500/30 flex items-center gap-1 active:scale-95 transition">
+            <span>💖 Aşuğum!</span>
+          </button>
+          <button onclick="respondLove('🥰', 'Ben de seni çok seviyorum! ✨')" class="w-8 h-8 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 border border-rose-500/30 text-sm flex items-center justify-center active:scale-95 transition" title="Ben de Seni">🥰</button>
+          <button onclick="respondLove('💋', 'Kocaman öptüm aşkumu! 💋')" class="w-8 h-8 rounded-xl bg-pink-500/20 hover:bg-pink-500/40 border border-pink-500/30 text-sm flex items-center justify-center active:scale-95 transition" title="Öptüm">💋</button>
+          <button onclick="respondLove('🍯', 'Sen benim tatlımsın! 🍯')" class="w-8 h-8 rounded-xl bg-amber-500/20 hover:bg-amber-500/40 border border-amber-500/30 text-sm flex items-center justify-center active:scale-95 transition" title="Tatlım">🍯</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🗳️ KARAR SORUSU MODALI -->
+  <div id="decisionModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 hidden" onclick="closeDecisionModal()">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-teal-500/30 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🗳️</span>
+          <h3 class="text-sm font-bold text-white">Yeni Karar Sorusu</h3>
+        </div>
+        <button onclick="closeDecisionModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs">✕</button>
+      </div>
+      <form onsubmit="handleCreateDecision(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1 font-medium">Soru</label>
+          <input type="text" id="decisionQuestionInput" placeholder="Örn: Hafta sonu nereye gidelim?" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-teal-500" required maxlength="200">
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs text-slate-400 font-medium">Seçenekler (2-4 arası)</label>
+          <input type="text" id="decOpt1" placeholder="Seçenek 1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-teal-500" required maxlength="80">
+          <input type="text" id="decOpt2" placeholder="Seçenek 2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-teal-500" required maxlength="80">
+          <input type="text" id="decOpt3" placeholder="Seçenek 3 (İsteğe bağlı)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-teal-500" maxlength="80">
+          <input type="text" id="decOpt4" placeholder="Seçenek 4 (İsteğe bağlı)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-teal-500" maxlength="80">
+        </div>
+        <p class="text-[10px] text-slate-500">İki taraf da oy kullanmadan birbirinin oyunu göremez. Adil karar!</p>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-600 text-white font-bold text-sm shadow-lg active:scale-95 transition">
+          🗳️ Soruyu Yayınla (24 saat)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ⚙️ ODA TEMİZLİK DÖNGÜSÜ MODALI -->
+  <div id="roomPeriodModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 hidden" onclick="closeRoomPeriodModal()">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-slate-800 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span id="periodModalIcon" class="text-xl">🚿</span>
+          <div>
+            <h3 id="periodModalTitle" class="text-sm font-bold text-white">Ana Banyo</h3>
+            <p class="text-[10px] text-slate-400">Temizlik Sıklığı Ayarı</p>
+          </div>
+        </div>
+        <button onclick="closeRoomPeriodModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs">✕</button>
+      </div>
+      <form onsubmit="handleSaveRoomPeriod(event)" class="space-y-3">
+        <input type="hidden" id="periodModalRoomId">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1 font-medium">Kaç günde bir temizlensin?</label>
+          <div class="relative">
+            <input type="number" id="periodModalDaysInput" min="1" max="60" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-base font-mono font-bold text-white focus:outline-none focus:border-amber-500" required>
+            <span class="absolute right-4 top-3 text-xs font-bold text-slate-400">günde bir</span>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-1.5">Örn: Mutfak için 3 gün, Salon için 4 gün, Balkon için 7 gün idealdir.</p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold text-xs shadow-lg active:scale-95 transition">
+          ✓ Döngüyü Kaydet
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST BİLDİRİMİ -->
+  <div id="toast" class="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom,34px))] left-1/2 -translate-x-1/2 bg-slate-900/95 border border-amber-500/30 text-amber-400 text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl backdrop-blur-md opacity-0 transition duration-300 pointer-events-none z-50 flex items-center gap-2">
+    <i class="fa-solid fa-check text-emerald-400"></i> <span id="toastMsg">İşlem yapıldı</span>
+  </div>
+
+  <script src="js/app.js?v=45"></script>
+</body>
+</html>

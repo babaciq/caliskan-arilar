@@ -1,0 +1,27 @@
+# Local environment & secrets (never commit!)
+.env
+.env.local
+config.php
+*.pem
+*.key
+
+# Runtime household data, SQLite databases, logs, and backups
+data/*.json
+data/*.sqlite*
+data/.app_secret
+data/.daily_alerts.json
+data/.rate_limit.json
+data/.client_errors.log
+data/backups/
+
+# User uploads (keep security rules and placeholder)
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

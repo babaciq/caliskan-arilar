@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    name: Lint, Hygiene & API Smoke Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, openssl, curl, zip
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: PHP syntax check
+        run: |
+          php -l api.php
+          php -l config.example.php
+
+      - name: JavaScript syntax check
+        run: |
+          node --check js/app.js
+          node --check sw.js
+
+      - name: Secret & data hygiene check
+        run: |
+          if grep -rn "BEGIN PRIVATE KEY" api.php js/ index.html; then
+            echo "ERROR: Hardcoded private key detected!"
+            exit 1
+          fi
+          if ls data/*.json data/*.sqlite* 2>/dev/null; then
+            echo "ERROR: Runtime data files should not be committed!"
+            exit 1
+          fi
+
+      - name: Run API smoke tests
+        run: bash tests/smoke_test.sh

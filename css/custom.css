@@ -1,0 +1,198 @@
+/* ==========================================
+   🐝 ÇALIŞKAN ARILAR - MOBİL UYUMLULUK & ERGONOMİ
+   (iPhone 13 mini & Realme 10 OLED Safe Styling)
+   ========================================== */
+
+/* 1. OLED GERÇEK SİYAH & KUSURSUZ MOBİL KAYDIRMA */
+html {
+  background-color: #000000;
+  color: #f8fafc;
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100vw;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: #000000;
+  color: #f8fafc;
+  overflow-x: hidden;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+  max-width: 100vw;
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 2. DOKUNMATİK TEPKİME HIZI (300ms Çift Tıklama Gecikmesini İptal Et) */
+button, a, input, select, textarea, .clickable {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 3. iOS 16px INPUT AUTO-ZOOM KALKANI (iPhone 13 mini) */
+/* Safari'nin inputa dokununca sayfayı büyütüp kaydırmasını kesin olarak engeller */
+@media screen and (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* 4. KLAVYE & DİKEY EKRAN KORUMASI (iPhone 13 mini 812px) */
+/* Klavye açıldığında butonların kaybolmaması ve formun pürüzsüz kayması */
+.modal-content,
+.bottom-sheet-panel,
+[id$="Modal"] > div:last-child {
+  max-height: 85dvh;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* 5. MOBİL MODAL & DIALOG GEÇİŞLERİ */
+.modal-backdrop {
+  transition: opacity 0.2s ease-in-out;
+}
+
+/* 6. BUTONLAR & DOKUNMA HEDEFLERİ (375px Ekranda Sıfır Taşma) */
+.btn-letterboxd-safe {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  background-color: #14181d;
+  color: #00e054;
+  border: 1px solid rgba(68, 85, 102, 0.6);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+  cursor: pointer;
+}
+.btn-letterboxd-safe:active {
+  transform: scale(0.96);
+  background-color: #1c222a;
+}
+
+.btn-rewatch-safe {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  background-color: rgba(30, 41, 59, 0.8);
+  color: #94a3b8;
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.1s ease, color 0.15s ease;
+  cursor: pointer;
+}
+.btn-rewatch-safe:active {
+  transform: scale(0.96);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.btn-rate-safe {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(217, 119, 6, 0.15));
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+  cursor: pointer;
+}
+.btn-rate-safe:active {
+  transform: scale(0.96);
+  background: rgba(245, 158, 11, 0.25);
+}
+
+/* 7. SAFE AREA BOŞLUKLARI (iPhone 13 mini Derin Çentik & Home Bar) */
+.safe-top {
+  padding-top: max(env(safe-area-inset-top, 47px), 0.75rem);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 34px), 5.5rem);
+}
+
+.nav-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 34px), 0.5rem);
+}
+
+/* 8. 375px GENİŞLİK İÇİN YATAY ALAN ESNEKLİĞİ */
+@media screen and (max-width: 380px) {
+  .compact-hide {
+    display: none !important;
+  }
+}
+
+/* 9. TOP AŞK BİLDİRİMİ & ÇENTİK KORUMASI (iPhone 13 mini) */
+#loveSlideUpBanner {
+  top: max(env(safe-area-inset-top, 44px), 0.75rem);
+}
+
+/* 10. MİKRO-FARK ETME (KUDOS) İFADE BUTONLARI */
+.kudos-btn {
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+.kudos-btn:active {
+  transform: scale(0.9);
+}
+
+/* 11. RUH HALİ NABZI (MOOD) EMOJİ KARE ERGONOMİSİ */
+.mood-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  aspect-ratio: 1 / 1;
+}
+
+/* 12. FİNANS KATEGORİ FİLTRE ÇİPLERİ & BÜTÇE İLERLEME */
+.cat-chip {
+  touch-action: manipulation;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.cat-chip:active {
+  transform: scale(0.94);
+}
+.cat-chip.active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.35) 100%) !important;
+  color: #fef08a !important;
+  border-color: rgba(245, 158, 11, 0.6) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+}
+.quick-cat-scroll {
+  display: flex;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.quick-cat-scroll::-webkit-scrollbar {
+  display: none;
+}
+
